@@ -1,13 +1,16 @@
 # CLAUDE.md
 
-Briefing for Claude sessions working in this repo. The plan lives in Toby's Notion
+Briefing for Claude sessions working in this repo. The Chinese plan lives in Toby's Notion
 ("Plan: our own Chinese flashcard app", under the Chinese reading & writing plan page).
 
 ## What this is
 
-A personal Anki clone for simplified Chinese: reading cards and handwriting cards
-(stroke-order checked with Hanzi Writer), FSRS scheduling, installable PWA for iPhone + laptop.
-Just for Toby, so no accounts, no deck import/export for now. Speaking practice may come later.
+Language Learning Lab (renamed from Chinese Learning Lab, Dec 2026): a personal Anki clone, installable
+PWA for iPhone + laptop, FSRS scheduling, one language shown at a time (switch at the top).
+- **Chinese** (simplified): reading cards + handwriting cards (stroke-order checked with Hanzi Writer). HSK 3.0 L1-4.
+- **Dutch** (Netherlands, from scratch, goal: talk with grandparents in ~a year): recognise cards
+  (hear/read → meaning) and "say it" cards (English → say Dutch aloud, check with TTS). Deck in `content/nl.txt`.
+- Budget: ~15 min/day per language. Just for Toby: no accounts, no deck import/export for now.
 
 ## Stack
 
@@ -20,10 +23,11 @@ Just for Toby, so no accounts, no deck import/export for now. Speaking practice 
 
 ```
 src/lib/     DOM-free logic (unit tested): srs.ts (queue + FSRS), data.ts, db.ts, stats.ts, pinyin.ts
-src/ui/      screens: study.ts, words.ts, add.ts, progress.ts
-src/app.ts   shared state, loading, settings
-scripts/     build-data.ts (HSK lists -> public/data), copy-strokes.ts (stroke JSON -> public/strokes)
-public/data  hsk.json (HSK 1-4) and dict.json (quick add), committed
+src/ui/      screens: study.ts, words.ts, add.ts, progress.ts; lang.ts (switch, labels, audio)
+src/app.ts   shared state, loading, settings, per-language queues
+content/     nl.txt: the Dutch deck, hand-edited ("Dutch | English | tip" under "# Unit N: Title")
+scripts/     build-data.ts (HSK lists -> public/data), build-nl.ts (nl.txt -> nl.json), copy-strokes.ts
+public/data  hsk.json, dict.json (Chinese quick add), nl.json; committed
 ```
 
 ## Rules
@@ -32,8 +36,11 @@ public/data  hsk.json (HSK 1-4) and dict.json (quick add), committed
 - The review log (`reviews` store) is append-only: it is the source of truth for future sync.
   Never rewrite or merge logs; card state can always be rebuilt from them.
 - Keep it free to run. Never commit secrets. Sync will use Supabase with only the public anon key in the app.
-- Every word gets a reading card. Writing cards are on for HSK levels up to a setting (default 2),
-  your own words, and any word switched on by hand (`manual` flag).
+- Every word gets a reading card plus one "produce" card: `write` for Chinese, `say` for Dutch
+  (`PRODUCE_KIND`). Chinese writing is on for HSK levels up to a setting (default 2), your own words,
+  and any word switched on by hand (`manual` flag). Dutch speaking cards are always on by default.
+- Dutch word ids are prefixed `nl:`; Chinese ids are the characters. Words without `lang` are Chinese.
+- The IndexedDB name stays `chinese-learning-lab` so existing progress is kept.
 
 ## Next up
 

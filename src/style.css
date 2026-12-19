@@ -173,3 +173,15 @@ body.in-session main { padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
 .setting span { flex: 1; }
 .setting input { width: 90px; text-align: right; }
 .prompt-line .hanzi.small { margin-right: 8px; }
+
+/* languages */
+.lang-switch { display: flex; gap: 6px; margin-bottom: 4px; }
+.lang { border-radius: 999px; padding: 6px 12px; font-size: 0.9rem; }
+.lang.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.target-line { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.phrase { font-size: clamp(1.8rem, 8vw, 2.6rem); font-weight: 600; line-height: 1.2; }
+.phrase.small { font-size: 1.6rem; }
+.say-en { font-size: clamp(1.4rem, 6vw, 1.9rem); font-weight: 600; }
+.tip { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; max-width: 34ch; }
+.card.lang-nl .answer { gap: 4px; }
+.w-phrase { font-size: 1.05rem; font-weight: 600; min-width: 7rem; max-width: 9rem; overflow-wrap: anywhere; }

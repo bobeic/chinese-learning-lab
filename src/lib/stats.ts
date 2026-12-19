@@ -1,5 +1,5 @@
 import { State } from 'ts-fsrs'
-import type { Card, ReviewLog, Word } from './types'
+import { langOf, PRODUCE_KIND, type Card, type ReviewLog, type Word } from './types'
 import { hanziOf } from './data'
 import { dayKey, studyDayStart } from './srs'
 
@@ -10,7 +10,8 @@ export interface LevelProgress {
   readStarted: number
   /** Reading card has graduated to review. */
   readLearned: number
-  writeLearned: number
+  /** Writing (Chinese) or speaking (Dutch) card has graduated to review. */
+  produceLearned: number
 }
 
 const learned = (c: Card | undefined) => !!c?.fsrs && c.fsrs.state === State.Review
@@ -19,12 +20,12 @@ export function levelProgress(words: Word[], cards: Map<string, Card>): LevelPro
   const rows = new Map<number, LevelProgress>()
   for (const w of words) {
     if (w.level === null) continue
-    const row = rows.get(w.level) ?? { level: w.level, total: 0, readStarted: 0, readLearned: 0, writeLearned: 0 }
+    const row = rows.get(w.level) ?? { level: w.level, total: 0, readStarted: 0, readLearned: 0, produceLearned: 0 }
     row.total++
     const read = cards.get(`${w.id}:read`)
     if (read?.fsrs) row.readStarted++
     if (learned(read)) row.readLearned++
-    if (learned(cards.get(`${w.id}:write`))) row.writeLearned++
+    if (learned(cards.get(`${w.id}:${PRODUCE_KIND[langOf(w)]}`))) row.produceLearned++
     rows.set(w.level, row)
   }
   return [...rows.values()].sort((a, b) => a.level - b.level)
@@ -40,7 +41,8 @@ export function charactersWritten(cards: Card[]): number {
 export interface DaySummary {
   reviews: number
   newWords: number
-  writingReviews: number
+  /** Writing (Chinese) or speaking (Dutch) answers. */
+  produceReviews: number
   minutes: number
 }
 
@@ -49,12 +51,12 @@ export function summarise(logs: ReviewLog[], cards: Map<string, Card>, since: Da
   let writing = 0
   for (const l of logs) {
     ms += Math.min(l.durationMs, 120_000) // cap idle time on one card at 2 min
-    if (l.kind === 'write') writing++
+    if (l.kind !== 'read') writing++
   }
   let newWords = 0
   for (const c of cards.values())
     if (c.kind === 'read' && c.introducedAt && new Date(c.introducedAt) >= since) newWords++
-  return { reviews: logs.length, newWords, writingReviews: writing, minutes: Math.round(ms / 60000) }
+  return { reviews: logs.length, newWords, produceReviews: writing, minutes: Math.round(ms / 60000) }
 }
 
 /** Study days in a row (ending today, or yesterday if you haven't studied yet today). */

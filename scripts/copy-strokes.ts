@@ -12,7 +12,7 @@ import type { Word } from '../src/lib/types.ts'
 const require = createRequire(import.meta.url)
 const dataDir = dirname(require.resolve('hanzi-writer-data/package.json'))
 const words: Word[] = JSON.parse(await readFile('public/data/hsk.json', 'utf8'))
-const chars = new Set(words.flatMap((w) => hanziOf(w.hanzi)))
+const chars = new Set(words.flatMap((w) => hanziOf(w.text)))
 
 await mkdir('public/strokes', { recursive: true })
 let missing = 0

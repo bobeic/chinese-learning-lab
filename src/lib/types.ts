@@ -3,25 +3,48 @@ import type { DefaultSchedulerCard } from 'ts-fsrs'
 /** FSRS memory state and due date, as the scheduler returns it. */
 export type FsrsCard = DefaultSchedulerCard<'FSRS-7'>
 
+export type Language = 'zh' | 'nl'
+
+export const LANGUAGES: { id: Language; name: string; flag: string; speech: string }[] = [
+  { id: 'zh', name: 'Chinese', flag: '🇨🇳', speech: 'zh-CN' },
+  { id: 'nl', name: 'Dutch', flag: '🇳🇱', speech: 'nl-NL' },
+]
+
 export interface WordForm {
-  pinyin: string
+  /** Chinese only. */
+  pinyin?: string
   meanings: string[]
 }
 
 export interface Word {
-  /** The simplified characters; unique. */
+  /** Unique across languages: Chinese words use the characters, Dutch words are prefixed "nl:". */
   id: string
-  hanzi: string
+  /** What you're learning: Chinese characters or Dutch text. */
+  text: string
+  /** Missing on Chinese words saved before Dutch was added. */
+  lang?: Language
   forms: WordForm[]
-  /** HSK 3.0 level 1-7, or null for words added by hand that aren't on a list. */
+  /** Chinese: HSK 3.0 level 1-7. Dutch: unit number. Null for words you added by hand. */
   level: number | null
   /** Frequency rank, lower = more common. */
   freq: number
   /** Set on words you added yourself with Quick add. */
   custom?: boolean
+  /** A usage or pronunciation tip, shown with the answer. */
+  tip?: string
 }
 
-export type CardKind = 'read' | 'write'
+export const langOf = (w: Pick<Word, 'lang'>): Language => w.lang ?? 'zh'
+
+/**
+ * read  = recognise it (Chinese: read the characters; Dutch: hear and read the phrase)
+ * write = Chinese only: write the characters by hand
+ * say   = Dutch only: see the English, say the Dutch out loud
+ */
+export type CardKind = 'read' | 'write' | 'say'
+
+/** The "produce it yourself" card for each language. */
+export const PRODUCE_KIND: Record<Language, CardKind> = { zh: 'write', nl: 'say' }
 
 export interface Card {
   /** `${wordId}:${kind}` */
@@ -59,7 +82,12 @@ export interface ReviewLog {
 }
 
 export interface Settings {
+  /** Which language the app is showing. */
+  language: Language
+  /** Chinese new words a day. */
   newWordsPerDay: number
+  /** Dutch new phrases/words a day. */
+  nlNewWordsPerDay: number
   /** Writing cards are on by default for HSK words up to this level (0 = off). */
   writingUpToLevel: number
   /** Show hints on writing cards after this many wrong tries at one stroke. */
@@ -69,8 +97,11 @@ export interface Settings {
   dayStartHour: number
 }
 
+// Defaults fit about 15 minutes a day per language once reviews build up.
 export const DEFAULT_SETTINGS: Settings = {
-  newWordsPerDay: 10,
+  language: 'zh',
+  newWordsPerDay: 7,
+  nlNewWordsPerDay: 6,
   writingUpToLevel: 2,
   hintAfterMisses: 3,
   desiredRetention: 0.9,

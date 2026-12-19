@@ -30,8 +30,9 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 }
 
 /** Pinyin coloured by tone (Pleco-style colours). */
-export function pinyinEl(pinyin: string): HTMLElement {
+export function pinyinEl(pinyin: string | undefined): HTMLElement {
   const span = h('span.pinyin')
+  if (!pinyin) return span
   for (const s of syllables(pinyin)) span.append(s.tone ? h('span', { class: `tone${s.tone}` }, s.text) : s.text)
   return span
 }

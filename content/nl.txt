@@ -1,0 +1,458 @@
+# Dutch (Netherlands) starter deck, written for talking with family.
+# Format: Dutch | English | optional tip
+# "# Unit N: Title" starts a unit. Units are learned in order.
+# Edit freely: run `npm run data:nl` afterwards (CI checks the file parses).
+
+# Unit 1: Hello and goodbye
+Hallo! | Hello!
+Hoi! | Hi! | informal, very common
+Goedemorgen! | Good morning! | g is a throaty sound, like ch in Scottish "loch"
+Goedemiddag! | Good afternoon!
+Goedenavond! | Good evening!
+Hoe gaat het? | How are you? (lit. how goes it?)
+Hoe gaat het met je? | How are you doing? | je = informal you
+Hoe gaat het met u? | How are you doing? (polite) | u = polite you; ask whether your grandparents prefer je or u
+Goed, dank je. | Good, thanks.
+Het gaat goed. | I'm doing well.
+Het gaat wel. | I'm OK / so-so.
+En met jou? | And you?
+Dank je wel. | Thank you very much.
+Dank u wel. | Thank you very much. (polite)
+Graag gedaan. | You're welcome.
+Alsjeblieft. | Please / here you go. | also used when handing something over
+Alstublieft. | Please / here you go. (polite)
+Sorry. | Sorry.
+Ja. | Yes.
+Nee. | No.
+Tot ziens! | Goodbye! / See you!
+Doei! | Bye! | informal
+Tot straks! | See you later (today)!
+Tot morgen! | See you tomorrow!
+Tot volgende keer! | Until next time!
+Welterusten. | Sleep well / good night. | said when someone goes to bed
+Fijn je te zien! | Nice to see you!
+Ik heb je gemist. | I missed you.
+Ik heb jullie gemist. | I missed you (all). | jullie = you plural
+
+# Unit 2: About me
+Ik ben Toby. | I'm Toby.
+Ik heet Toby. | My name is Toby.
+Ik ben uw kleinzoon. | I'm your grandson. (polite)
+Ik ben je kleinzoon. | I'm your grandson.
+Ik woon in Engeland. | I live in England.
+Ik kom uit Engeland. | I'm from England.
+Ik ben ... jaar oud. | I'm ... years old.
+Ik werk als ... | I work as a ...
+Ik werk met computers. | I work with computers.
+Ik leer Nederlands. | I'm learning Dutch.
+Ik leer ook Chinees. | I'm also learning Chinese.
+Mijn Nederlands is nog niet zo goed. | My Dutch isn't very good yet.
+Ik spreek een beetje Nederlands. | I speak a little Dutch.
+Ik oefen elke dag. | I practise every day.
+Ik hou van muziek. | I love music. | hou = houd, always spoken "hou"
+Ik speel gitaar. | I play guitar.
+Ik ga graag hardlopen. | I like going running. | graag = gladly; verb + graag = "like to"
+Ik sport graag. | I like doing sport.
+Mijn hobby's zijn ... | My hobbies are ...
+
+# Unit 3: Family
+de familie | the (extended) family
+het gezin | the family (household)
+de opa | the grandpa
+de oma | the grandma
+de grootouders | the grandparents
+de ouders | the parents
+de vader | the father
+de moeder | the mother
+papa | dad
+mama | mum
+de broer | the brother
+de zus | the sister
+de zoon | the son
+de dochter | the daughter
+de kleinzoon | the grandson
+de kleindochter | the granddaughter
+de oom | the uncle
+de tante | the aunt
+de neef | the cousin (male) / nephew
+de nicht | the cousin (female) / niece
+de man | the husband / the man
+de vrouw | the wife / the woman
+het kind | the child
+de kinderen | the children
+Ik heb een broer. | I have a brother.
+Ik heb geen zus. | I don't have a sister.
+Mijn moeder doet de groeten. | My mum says hello. (lit. does the greetings)
+Hoe gaat het met de familie? | How is the family?
+Iedereen is gezond. | Everyone is healthy.
+
+# Unit 4: How are they?
+Hoe voel je je? | How do you feel?
+Hoe voelt u zich? | How do you feel? (polite)
+Heb je goed geslapen? | Did you sleep well?
+Ben je moe? | Are you tired?
+Ik ben een beetje moe. | I'm a bit tired.
+Gaat het? | Are you OK? / Is it going OK?
+Wat fijn! | How nice!
+Wat jammer. | What a shame.
+Wat goed! | Great! (lit. how good)
+Beterschap! | Get well soon!
+Doe rustig aan. | Take it easy.
+Pas goed op jezelf. | Take good care of yourself.
+Kan ik je helpen? | Can I help you?
+Zal ik dat doen? | Shall I do that?
+Wil je iets drinken? | Would you like something to drink?
+Ga lekker zitten. | Have a seat, make yourself comfortable.
+
+# Unit 5: Understanding each other
+Ik begrijp het. | I understand.
+Ik begrijp het niet. | I don't understand.
+Kun je dat herhalen? | Can you repeat that?
+Kun je wat langzamer praten? | Can you speak a bit slower?
+Wat betekent dat? | What does that mean?
+Hoe zeg je ... in het Nederlands? | How do you say ... in Dutch?
+Hoe spreek je dat uit? | How do you pronounce that?
+Ik weet het niet. | I don't know.
+Ik weet het niet meer. | I don't remember. (lit. don't know it any more)
+Een momentje. | One moment.
+Ik zoek het woord. | I'm looking for the word.
+Is dat goed? | Is that right?
+Verbeter me maar. | Feel free to correct me.
+Wat zei je? | What did you say?
+Precies! | Exactly!
+Natuurlijk. | Of course.
+Misschien. | Maybe.
+Dat klopt. | That's right.
+
+# Unit 6: Numbers and time
+een | one
+twee | two
+drie | three
+vier | four
+vijf | five | ij sounds roughly like English "ay"
+zes | six
+zeven | seven
+acht | eight
+negen | nine
+tien | ten
+elf | eleven
+twaalf | twelve
+twintig | twenty
+dertig | thirty
+honderd | hundred
+duizend | thousand
+Hoe laat is het? | What time is it?
+Het is drie uur. | It's three o'clock.
+half vier | half past three | Dutch says "half to four"
+vandaag | today
+morgen | tomorrow / morning
+gisteren | yesterday
+nu | now
+straks | later (today), soon
+vroeger | in the past, back then
+altijd | always
+nooit | never
+soms | sometimes
+vaak | often
+de dag | the day
+de week | the week
+de maand | the month
+het jaar | the year
+maandag | Monday
+dinsdag | Tuesday
+woensdag | Wednesday
+donderdag | Thursday
+vrijdag | Friday
+zaterdag | Saturday
+zondag | Sunday
+in het weekend | at the weekend
+volgend jaar | next year
+vorig jaar | last year
+
+# Unit 7: Food and drink
+Eet smakelijk! | Enjoy your meal!
+Proost! | Cheers!
+Het is heerlijk. | It's delicious.
+Het smaakt goed. | It tastes good.
+Ik heb honger. | I'm hungry.
+Ik heb dorst. | I'm thirsty.
+Ik zit vol. | I'm full.
+Nog een beetje? | A little more?
+Ja, graag. | Yes, please.
+Nee, dank je. | No, thank you.
+Wil je koffie of thee? | Would you like coffee or tea?
+Een kopje koffie, graag. | A cup of coffee, please.
+Met melk en suiker? | With milk and sugar?
+het ontbijt | breakfast
+de lunch | lunch
+het avondeten | dinner
+het eten | the food / the meal
+het water | the water
+de koffie | the coffee
+de thee | the tea
+de melk | the milk
+het brood | the bread
+de kaas | the cheese
+de boter | the butter
+het vlees | the meat
+de vis | the fish
+de groente | the vegetables
+het fruit | the fruit
+de appel | the apple
+de aardappel | the potato
+de soep | the soup
+de taart | the cake
+het koekje | the biscuit
+Wie heeft dit gekookt? | Who cooked this?
+Mag ik het recept? | Can I have the recipe?
+
+# Unit 8: Home and daily life
+het huis | the house
+de kamer | the room
+de keuken | the kitchen
+de tuin | the garden
+de deur | the door
+het raam | the window
+de tafel | the table
+de stoel | the chair
+het bed | the bed
+de auto | the car
+de fiets | the bike
+de trein | the train
+de winkel | the shop
+de stad | the town, city
+het dorp | the village
+Wat een mooi huis! | What a lovely house!
+Mooie tuin! | Lovely garden!
+Ik ga even naar buiten. | I'm just popping outside.
+Ik ga boodschappen doen. | I'm going grocery shopping.
+Zullen we een wandeling maken? | Shall we go for a walk?
+Ik ga naar bed. | I'm going to bed.
+Ik sta om zeven uur op. | I get up at seven.
+Ik werk van negen tot vijf. | I work from nine to five.
+
+# Unit 9: Weather and seasons
+Wat is het mooi weer! | What lovely weather!
+Het regent. | It's raining.
+Het is koud. | It's cold.
+Het is warm. | It's warm.
+De zon schijnt. | The sun is shining.
+Het waait hard. | It's very windy.
+Het sneeuwt. | It's snowing.
+Wat een rotweer! | What awful weather!
+de lente | spring
+de zomer | summer
+de herfst | autumn
+de winter | winter
+In Engeland regent het veel. | It rains a lot in England.
+
+# Unit 10: Feelings and opinions
+Ik ben blij. | I'm happy.
+Ik ben verdrietig. | I'm sad.
+Ik vind het leuk. | I like it / I think it's fun.
+Ik vind het niet leuk. | I don't like it.
+Dat vind ik mooi. | I think that's beautiful.
+Wat vind jij? | What do you think?
+Ik denk het wel. | I think so.
+Ik denk het niet. | I don't think so.
+Ik ben het met je eens. | I agree with you.
+Dat is waar. | That's true.
+Echt? | Really?
+Wat leuk! | How fun! / How nice!
+Wat grappig! | How funny!
+Ik ben trots op je. | I'm proud of you.
+Ik hou van jullie. | I love you (all).
+Ik ben zo blij dat ik hier ben. | I'm so happy to be here.
+
+# Unit 11: What I've been doing
+Wat heb je gedaan? | What have you been doing?
+Ik heb veel gewerkt. | I've worked a lot.
+Ik heb veel geleerd. | I've learned a lot.
+Ik ben op vakantie geweest. | I've been on holiday.
+Ik ben verhuisd. | I've moved house.
+Ik heb een nieuwe baan. | I have a new job.
+Ik ben naar ... geweest. | I've been to ...
+Het was heel leuk. | It was really fun.
+Het was druk. | It was busy.
+Ik ben gestopt met ... | I've stopped ...
+Ik ben begonnen met ... | I've started ...
+Ik heb een hardloopwedstrijd gedaan. | I did a running race.
+Wat hebben jullie gedaan? | What have you (all) been up to?
+
+# Unit 12: Plans
+Wat ga je doen? | What are you going to do?
+Ik ga volgend jaar weer komen. | I'll come again next year.
+Ik kom snel weer langs. | I'll come by again soon.
+Wanneer zien we elkaar weer? | When will we see each other again?
+Ik bel je. | I'll call you.
+Zullen we videobellen? | Shall we video call?
+Ik stuur je een foto. | I'll send you a photo.
+Ik wil beter Nederlands leren. | I want to learn better Dutch.
+Volgende keer praat ik beter Nederlands! | Next time I'll speak better Dutch!
+
+# Unit 13: Their stories
+Waar ben je geboren? | Where were you born?
+Waar zijn jullie opgegroeid? | Where did you grow up?
+Hoe hebben jullie elkaar ontmoet? | How did you meet each other?
+Wanneer zijn jullie getrouwd? | When did you get married?
+Wat voor werk deed je? | What kind of work did you do?
+Hoe was het vroeger? | What was it like in the old days?
+Vertel eens! | Tell me!
+Hoe was mama als kind? | What was mum like as a child?
+Heb je nog oude foto's? | Do you still have old photos?
+Wat was je favoriete ...? | What was your favourite ...?
+Wat een mooi verhaal. | What a lovely story.
+Dat wist ik niet! | I didn't know that!
+
+# Unit 14: Key verbs
+zijn | to be | ik ben, jij bent, hij is, wij zijn
+hebben | to have | ik heb, jij hebt, hij heeft
+gaan | to go
+komen | to come
+doen | to do
+maken | to make
+zeggen | to say
+praten | to talk
+spreken | to speak
+vragen | to ask
+antwoorden | to answer
+weten | to know (a fact)
+kennen | to know (a person, place)
+denken | to think
+vinden | to find; to think (opinion)
+willen | to want
+kunnen | to be able to, can
+moeten | to have to, must
+mogen | to be allowed to, may
+zullen | shall, will
+eten | to eat
+drinken | to drink
+slapen | to sleep
+werken | to work
+wonen | to live (reside)
+leven | to live (be alive)
+zien | to see
+kijken | to look, watch
+horen | to hear
+luisteren | to listen
+lezen | to read
+schrijven | to write
+leren | to learn; to teach
+helpen | to help
+geven | to give
+nemen | to take
+krijgen | to get, receive
+kopen | to buy
+lopen | to walk
+rijden | to drive, ride
+fietsen | to cycle
+zitten | to sit
+staan | to stand
+liggen | to lie (down)
+blijven | to stay
+wachten | to wait
+beginnen | to begin
+stoppen | to stop
+houden van | to love
+missen | to miss
+koken | to cook
+bellen | to phone
+vertellen | to tell
+lachen | to laugh
+onthouden | to remember
+vergeten | to forget
+
+# Unit 15: Everyday words
+de tijd | the time
+het leven | the life
+de mens | the person, human
+de mensen | the people
+de vriend | the friend (male) / boyfriend
+de vriendin | the friend (female) / girlfriend
+de buurman | the neighbour (male)
+de buurvrouw | the neighbour (female)
+het werk | the work
+de school | the school
+het geld | the money
+het land | the country
+de taal | the language
+het woord | the word
+de vraag | the question
+het antwoord | the answer
+het verhaal | the story
+de foto | the photo
+het boek | the book
+de telefoon | the phone
+het nieuws | the news
+de vakantie | the holiday
+de verjaardag | the birthday
+Gefeliciteerd! | Congratulations! / Happy birthday!
+het cadeau | the present, gift
+het feest | the party
+de hond | the dog
+de kat | the cat
+de kerk | the church
+de dokter | the doctor
+het ziekenhuis | the hospital
+
+# Unit 16: Describing things
+goed | good
+slecht | bad
+groot | big
+klein | small
+oud | old
+jong | young
+nieuw | new
+mooi | beautiful, lovely
+lelijk | ugly
+lekker | tasty; nice, pleasant | very common, not only for food
+leuk | fun, nice
+fijn | nice, pleasant
+gezellig | cosy, sociable, fun together | a very Dutch word with no exact English match
+druk | busy
+rustig | calm, quiet
+moe | tired
+ziek | ill
+gezond | healthy
+blij | happy, glad
+belangrijk | important
+makkelijk | easy
+moeilijk | difficult
+snel | fast
+langzaam | slow
+warm | warm
+koud | cold
+veel | many, a lot
+weinig | few, little
+lang | long
+kort | short
+
+# Unit 17: Little words
+en | and
+of | or
+maar | but
+want | because, for
+omdat | because | sends the verb to the end
+als | if, when
+dus | so
+ook | also, too
+nog | still, yet
+al | already
+niet | not
+geen | no, not a
+heel | very; whole
+erg | very; bad
+een beetje | a bit
+echt | really
+misschien | maybe
+samen | together
+hier | here
+daar | there
+wie | who
+wat | what
+waar | where
+wanneer | when
+waarom | why
+hoe | how
+hoeveel | how much, how many
+welke | which

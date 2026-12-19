@@ -1,5 +1,5 @@
 import { DefaultScheduler, Rating, State } from 'ts-fsrs'
-import type { Card, CardKind, FsrsCard, ReviewLog, Settings, Word } from './types'
+import { langOf, PRODUCE_KIND, type Card, type CardKind, type FsrsCard, type ReviewLog, type Settings, type Word } from './types'
 
 export type Grade = 1 | 2 | 3 | 4
 export const GRADES: Grade[] = [Rating.Again, Rating.Hard, Rating.Good, Rating.Easy] as Grade[]
@@ -44,26 +44,27 @@ export function dayKey(at: Date, dayStartHour: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
-export function writingOnByDefault(word: Word, settings: Settings): boolean {
-  if (word.custom) return true
+/** Is the "produce it" card (writing for Chinese, saying for Dutch) on by default? */
+export function produceOnByDefault(word: Word, settings: Settings): boolean {
+  if (word.custom || langOf(word) === 'nl') return true
   return word.level !== null && word.level <= settings.writingUpToLevel
 }
 
 /**
- * Makes sure every word has a reading and a writing card, and that writing cards
- * follow the "writing up to level N" setting unless you switched them by hand.
- * Returns only the cards that need saving.
+ * Makes sure every word has a reading card and a "produce" card (writing for Chinese,
+ * saying for Dutch), and that Chinese writing cards follow the "writing up to level N"
+ * setting unless you switched them by hand. Returns only the cards that need saving.
  */
 export function reconcileCards(words: Word[], existing: Map<string, Card>, settings: Settings): Card[] {
   const out: Card[] = []
   for (const w of words) {
-    for (const kind of ['read', 'write'] as const) {
+    for (const kind of ['read', PRODUCE_KIND[langOf(w)]] as CardKind[]) {
       const id = cardId(w.id, kind)
-      const enabled = kind === 'read' || writingOnByDefault(w, settings)
+      const enabled = kind === 'read' || produceOnByDefault(w, settings)
       const card = existing.get(id)
       if (!card) {
         out.push({ id, wordId: w.id, kind, fsrs: null, introducedAt: null, enabled })
-      } else if (kind === 'write' && !card.manual && card.enabled !== enabled) {
+      } else if (kind !== 'read' && !card.manual && card.enabled !== enabled) {
         out.push({ ...card, enabled })
       }
     }
@@ -71,16 +72,20 @@ export function reconcileCards(words: Word[], existing: Map<string, Card>, setti
   return out
 }
 
+/** New words a day for a language. */
+export const newPerDay = (settings: Settings, lang: 'zh' | 'nl') =>
+  lang === 'nl' ? settings.nlNewWordsPerDay : settings.newWordsPerDay
+
 /** How many new words to add today. Backs off when reviews pile up. */
-export function newWordLimit(settings: Settings, introducedToday: number, dueCount: number): number {
-  let limit = settings.newWordsPerDay
+export function newWordLimit(perDay: number, introducedToday: number, dueCount: number): number {
+  let limit = perDay
   if (dueCount > 200) limit = 0
   else if (dueCount > 100) limit = Math.floor(limit / 2)
   return Math.max(0, limit - introducedToday)
 }
 
-/** Practise both card types, or only one of them this session. */
-export type StudyMode = 'both' | 'read' | 'write'
+/** Practise both card types, or only one: recognising, or producing (writing / saying). */
+export type StudyMode = 'both' | 'read' | 'produce'
 
 export interface Queue {
   /** Cards already in learning or review that are due now / today. */
@@ -93,17 +98,18 @@ export interface Queue {
 const isLearning = (c: FsrsCard) => c.state === State.Learning || c.state === State.Relearning
 
 /**
- * Builds today's study queue.
+ * Builds today's study queue for one language. `wordOrder` holds that language's
+ * words only; cards for other words are ignored.
  * - Review cards due before the study day ends.
  * - Learning cards due within the next 20 minutes.
- * - New reading cards in word order (your own words first, then HSK level and frequency).
- * - New writing cards for words whose reading card you started on an earlier day,
- *   so you learn to read a word before you're asked to write it.
+ * - New reading cards in word order (your own words first, then HSK level / unit order).
+ * - New writing (Chinese) or saying (Dutch) cards for words whose reading card you
+ *   started on an earlier day, so you recognise a word before you have to produce it.
  */
 export function buildQueue(
   cards: Card[],
   wordOrder: Map<string, number>,
-  settings: Settings,
+  settings: Pick<Settings, 'dayStartHour'> & { perDay: number },
   now: Date,
   mode: StudyMode = 'both',
 ): Queue {
@@ -115,28 +121,31 @@ export function buildQueue(
   const due: Card[] = []
   let introducedToday = 0
   const newRead: Card[] = []
-  const newWrite: Card[] = []
+  const newProduce: Card[] = []
   for (const c of cards) {
+    if (!wordOrder.has(c.wordId)) continue
     if (c.introducedAt && new Date(c.introducedAt) >= dayStart && c.kind === 'read') introducedToday++
-    if (!c.enabled || (mode !== 'both' && c.kind !== mode)) continue
+    if (!c.enabled) continue
+    if (mode === 'read' && c.kind !== 'read') continue
+    if (mode === 'produce' && c.kind === 'read') continue
     if (c.fsrs) {
       const dueAt = new Date(c.fsrs.dueAt)
       if (dueAt <= (isLearning(c.fsrs) ? learnAhead : dayEnd)) due.push(c)
-    } else if (wordOrder.has(c.wordId)) {
+    } else {
       if (c.kind === 'read') newRead.push(c)
       else {
         const read = byId.get(cardId(c.wordId, 'read'))
-        if (read?.introducedAt && new Date(read.introducedAt) < dayStart) newWrite.push(c)
+        if (read?.introducedAt && new Date(read.introducedAt) < dayStart) newProduce.push(c)
       }
     }
   }
   due.sort((a, b) => +new Date(a.fsrs!.dueAt) - +new Date(b.fsrs!.dueAt))
   const order = (a: Card, b: Card) => wordOrder.get(a.wordId)! - wordOrder.get(b.wordId)!
   newRead.sort(order)
-  newWrite.sort(order)
+  newProduce.sort(order)
 
-  const limit = newWordLimit(settings, introducedToday, due.length)
-  const fresh = [...newRead.slice(0, limit), ...newWrite.slice(0, settings.newWordsPerDay)]
+  const limit = newWordLimit(settings.perDay, introducedToday, due.length)
+  const fresh = [...newRead.slice(0, limit), ...newProduce.slice(0, settings.perDay)]
   const learning = due.filter((c) => isLearning(c.fsrs!)).length
   return { due, fresh, counts: { new: fresh.length, learning, review: due.length - learning } }
 }

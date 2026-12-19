@@ -1,15 +1,17 @@
 {
-  "name": "chinese-learning-lab",
+  "name": "language-learning-lab",
   "version": "0.1.0",
-  "description": "Personal Anki-style app for simplified Chinese: reading and handwriting cards with FSRS",
+  "description": "Personal Anki-style app: Chinese reading + handwriting and Dutch speaking, with FSRS",
   "scripts": {
-    "dev": "npm run strokes && vite",
-    "build": "npm run strokes && tsc --noEmit && vite build",
+    "dev": "npm run prepare-data && vite",
+    "build": "npm run prepare-data && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "data": "tsx scripts/build-data.ts",
-    "strokes": "tsx scripts/copy-strokes.ts"
+    "strokes": "tsx scripts/copy-strokes.ts",
+    "prepare-data": "tsx scripts/build-nl.ts && tsx scripts/copy-strokes.ts",
+    "data:nl": "tsx scripts/build-nl.ts"
   },
   "dependencies": {
     "hanzi-writer": "^3.7.3",

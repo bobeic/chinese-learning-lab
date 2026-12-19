@@ -2,8 +2,9 @@
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// Served from https://bobeic.github.io/chinese-learning-lab/ in production.
-const base = process.env.BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/chinese-learning-lab/' : '/')
+// Served from https://bobeic.github.io/<repo name>/ in production. The Pages workflow
+// passes BASE_PATH from the repo name, so renaming the repo doesn't break the site.
+const base = process.env.BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/language-learning-lab/' : '/')
 
 export default defineConfig({
   base,
@@ -12,9 +13,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Chinese Learning Lab',
-        short_name: '汉字 Lab',
-        description: 'Reading and handwriting flashcards for simplified Chinese',
+        name: 'Language Learning Lab',
+        short_name: 'Language Lab',
+        description: 'Flashcards for Chinese reading and handwriting, and Dutch speaking',
         theme_color: '#b8322a',
         background_color: '#faf7f2',
         display: 'standalone',

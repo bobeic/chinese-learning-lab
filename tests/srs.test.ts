@@ -14,7 +14,7 @@ import {
 import { DEFAULT_SETTINGS, type Card } from '../src/lib/types'
 import { word } from './helpers'
 
-const settings = { ...DEFAULT_SETTINGS, newWordsPerDay: 2, writingUpToLevel: 1 }
+const settings = { ...DEFAULT_SETTINGS, newWordsPerDay: 2, writingUpToLevel: 1, perDay: 2 }
 const NOW = new Date(2026, 11, 19, 12, 0) // local noon
 const extra = { deviceId: 'test', durationMs: 1000 }
 
@@ -58,12 +58,12 @@ describe('reconcileCards', () => {
 
 describe('newWordLimit', () => {
   it('subtracts words already introduced today', () => {
-    expect(newWordLimit({ ...settings, newWordsPerDay: 10 }, 4, 0)).toBe(6)
-    expect(newWordLimit({ ...settings, newWordsPerDay: 10 }, 12, 0)).toBe(0)
+    expect(newWordLimit(10, 4, 0)).toBe(6)
+    expect(newWordLimit(10, 12, 0)).toBe(0)
   })
   it('backs off when reviews pile up', () => {
-    expect(newWordLimit({ ...settings, newWordsPerDay: 10 }, 0, 150)).toBe(5)
-    expect(newWordLimit({ ...settings, newWordsPerDay: 10 }, 0, 250)).toBe(0)
+    expect(newWordLimit(10, 0, 150)).toBe(5)
+    expect(newWordLimit(10, 0, 250)).toBe(0)
   })
 })
 
@@ -98,12 +98,12 @@ describe('buildQueue', () => {
     expect(q.fresh.map((c) => c.id)).toEqual(['二:read'])
   })
 
-  it('reading only / writing only modes filter by card type', async () => {
+  it('reading only / produce only modes filter by card type', async () => {
     const s = await makeScheduler(settings)
     const { cards, order } = setup()
     const yesterday = new Date(NOW.getTime() - 24 * 3600 * 1000)
     cards.set('一:read', answer(s, cards.get('一:read')!, 4, yesterday, extra).card)
-    const write = buildQueue([...cards.values()], order, settings, NOW, 'write')
+    const write = buildQueue([...cards.values()], order, settings, NOW, 'produce')
     expect(write.fresh.map((c) => c.kind)).toEqual(['write'])
     const read = buildQueue([...cards.values()], order, settings, NOW, 'read')
     expect(read.fresh.every((c) => c.kind === 'read')).toBe(true)

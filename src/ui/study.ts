@@ -1,10 +1,8 @@
-import type { App } from '../app'
-import { speak } from '../lib/audio'
+import { lang, queueFor, type App } from '../app'
 import { hanziOf } from '../lib/data'
 import { saveAnswer, undoAnswer } from '../lib/db'
 import {
   answer,
-  buildQueue,
   formatInterval,
   GRADES,
   previewDue,
@@ -13,12 +11,34 @@ import {
   type Grade,
   type StudyMode,
 } from '../lib/srs'
-import type { Card, ReviewLog } from '../lib/types'
+import type { Card, Language, ReviewLog, Word } from '../lib/types'
 import { h, pinyinEl } from './dom'
+import { langSwitch, levelName, sayWord } from './lang'
 import { gridSvg, makeWriter } from './strokes'
 import { renderToday } from './today'
 
 const GRADE_LABEL: Record<Grade, string> = { 1: 'Again', 2: 'Hard', 3: 'Good', 4: 'Easy' }
+
+const MODES: Record<Language, Record<StudyMode, [string, string]>> = {
+  zh: {
+    both: ['Study', 'Reading and writing'],
+    read: ['Reading only', 'See the characters, recall the word'],
+    produce: ['Writing only', 'Hear the word, write the characters'],
+  },
+  nl: {
+    both: ['Study', 'Recognising and speaking'],
+    read: ['Recognise only', 'Hear and read the Dutch, recall the meaning'],
+    produce: ['Speaking only', 'See the English, say it in Dutch'],
+  },
+}
+const PRODUCE_WAIT: Record<Language, string> = {
+  zh: 'Writing cards start the day after you first read a word',
+  nl: 'Speaking cards start the day after you first see a phrase',
+}
+const ALL_DONE: Record<Language, string> = {
+  zh: 'All done for today. 好！Come back tomorrow, or add a word you heard.',
+  nl: 'All done for today. Goed gedaan! Come back tomorrow.',
+}
 
 /** The study tab: pick a mode, then go through today's cards. */
 export function renderStudy(app: App, root: HTMLElement): () => void {
@@ -27,12 +47,13 @@ export function renderStudy(app: App, root: HTMLElement): () => void {
     cleanup()
     root.replaceChildren()
     const now = new Date()
-    const q = (mode: StudyMode) => buildQueue([...app.cards.values()], app.wordOrder, app.settings, now, mode)
-    const both = q('both')
-    const modeBtn = (mode: StudyMode, label: string, hint: string) => {
-      const { counts } = q(mode)
+    const l = lang(app)
+    const both = queueFor(app, now)
+    const modeBtn = (mode: StudyMode) => {
+      let [label, hint] = MODES[l][mode]
+      const { counts } = queueFor(app, now, mode)
       const total = counts.new + counts.learning + counts.review
-      if (mode === 'write' && total === 0) hint = 'Writing cards start the day after you first read a word'
+      if (mode === 'produce' && total === 0) hint = PRODUCE_WAIT[l]
       return h(
         'button.mode',
         { disabled: total === 0, onclick: () => (cleanup = runSession(app, root, mode, start)) },
@@ -48,20 +69,27 @@ export function renderStudy(app: App, root: HTMLElement): () => void {
     }
     const nothing = both.counts.new + both.counts.learning + both.counts.review === 0
     root.replaceChildren(
+      langSwitch(app, start),
       h('h1', 'Today'),
-      nothing ? h('p.done', 'All done for today. 好！Come back tomorrow, or add a word you heard.') : '',
-      h(
-        'div.modes',
-        modeBtn('both', 'Study', 'Reading and writing'),
-        modeBtn('read', 'Reading only', 'See the characters, recall the word'),
-        modeBtn('write', 'Writing only', 'Hear the word, write the characters'),
-      ),
+      nothing ? h('p.done', ALL_DONE[l]) : '',
+      h('div.modes', modeBtn('both'), modeBtn('read'), modeBtn('produce')),
       h('p.legend', h('span.c-new', 'new'), ' · ', h('span.c-learn', 'learning'), ' · ', h('span.c-due', 'due')),
       renderToday(app),
     )
   }
   start()
   return () => cleanup()
+}
+
+const KIND_LABEL: Record<Language, Partial<Record<Card['kind'], string>>> = {
+  zh: { read: 'Reading', write: 'Writing' },
+  nl: { read: 'Recognise', say: 'Say it' },
+}
+
+/** The word in big type: characters for Chinese, a phrase for Dutch. */
+function textWithAudio(word: Word, audio: Node | string): HTMLElement {
+  const zh = (word.lang ?? 'zh') === 'zh'
+  return h('div.target-line', h(zh ? 'div.hanzi' : 'div.phrase', word.text), audio)
 }
 
 interface Undo {
@@ -71,7 +99,7 @@ interface Undo {
 }
 
 function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => void): () => void {
-  const { due, fresh } = buildQueue([...app.cards.values()], app.wordOrder, app.settings, new Date(), mode)
+  const { due, fresh } = queueFor(app, new Date(), mode)
   let queue: Card[] = [...due, ...fresh]
   /** Learning cards waiting for their step (1m, 10m) to come round again. */
   let waiting: Card[] = []
@@ -105,7 +133,7 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
     document.body.classList.remove('in-session')
     root.replaceChildren(
       h('h1', 'Session done'),
-      h('p.done', 'Nice work. 加油！'),
+      h('p.done', lang(app) === 'zh' ? 'Nice work. 加油！' : 'Nice work. Goed zo!'),
       h('button.primary', { onclick: onExit }, 'Back to today'),
     )
   }
@@ -121,23 +149,25 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
       h('span.remaining', `${remaining} left`),
       h('button.link', { disabled: !undo, onclick: doUndo }, 'Undo'),
     )
+    const l = lang(app)
     const meta = h(
       'div.meta',
-      word.level ? `HSK ${word.level}` : 'My word',
+      word.level ? levelName(app, l, word.level) : 'My word',
       ' · ',
-      card.kind === 'read' ? 'Reading' : 'Writing',
+      KIND_LABEL[l][card.kind] ?? card.kind,
       card.fsrs ? null : h('span.badge', 'new'),
     )
     const body = h('div.card-body')
     const actions = h('div.actions')
-    root.replaceChildren(head, h('div.card', { class: card.kind }, meta, body), actions)
+    root.replaceChildren(head, h('div.card', { class: `${card.kind} lang-${l}` }, meta, body), actions)
 
     const meaning = () =>
       h(
         'div.meanings',
         ...word.forms.map((f) => h('div.form', pinyinEl(f.pinyin), h('span.def', f.meanings.join('; ')))),
       )
-    const sayBtn = () => h('button.icon', { 'aria-label': 'Play audio', onclick: () => speak(word.hanzi) }, '🔊')
+    const sayBtn = () => h('button.icon', { 'aria-label': 'Play audio', onclick: () => sayWord(word) }, '🔊')
+    const tip = () => (word.tip ? h('p.tip', '💡 ', word.tip) : '')
 
     const grade = (g: Grade, extra: { mistakes?: number; suggested?: Grade } = {}) => {
       const now = new Date()
@@ -179,25 +209,44 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
       })
     }
 
-    if (card.kind === 'read') {
-      body.append(h('div.hanzi', word.hanzi))
-      const reveal = () => {
-        body.append(h('div.answer', meaning(), sayBtn()))
-        speak(word.hanzi)
-        gradeBar()
-      }
-      actions.append(h('button.primary.wide', { onclick: reveal }, 'Show answer'))
+    const showAnswerButton = (reveal: () => void, label = 'Show answer') => {
+      actions.append(h('button.primary.wide', { onclick: reveal }, label))
       setKeys((e) => {
         if (e.key === ' ' || e.key === 'Enter') {
           e.preventDefault()
           reveal()
         }
       })
+    }
+
+    if (card.kind === 'read') {
+      body.append(h('div.target', textWithAudio(word, l === 'nl' ? sayBtn() : '')))
+      // Chinese: reading practice, so the sound is part of the answer.
+      // Dutch: hearing it is the point, so play it straight away.
+      if (l === 'nl') sayWord(word)
+      showAnswerButton(() => {
+        actions.replaceChildren()
+        body.append(h('div.answer', meaning(), tip(), l === 'zh' ? sayBtn() : ''))
+        if (l === 'zh') sayWord(word)
+        gradeBar()
+      })
+      return
+    }
+
+    if (card.kind === 'say') {
+      // Speaking card: see the English, say the Dutch out loud, then check.
+      body.append(h('div.prompt', h('span.say-en', word.forms[0].meanings.join('; ')), h('p.meta', 'Say it out loud in Dutch')))
+      showAnswerButton(() => {
+        actions.replaceChildren()
+        body.append(h('div.answer', textWithAudio(word, sayBtn()), tip()))
+        sayWord(word)
+        gradeBar()
+      }, 'Check')
       return
     }
 
     // Writing card: hear/see the word, then write each character in turn.
-    const chars = hanziOf(word.hanzi)
+    const chars = hanziOf(word.text)
     if (!chars.length) return grade(3)
     // Keep the prompt short so the writing box fits on a phone screen.
     const first = word.forms[0]
@@ -207,7 +256,7 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
       h('span.def', first.meanings.slice(0, 2).join('; ')),
     )
     body.append(prompt)
-    speak(word.hanzi)
+    sayWord(word)
     const size = Math.max(200, Math.min(360, root.clientWidth - 24, window.innerHeight - 300))
     const done = h('div.written')
     const box = h('div.writebox', { style: `width:${size}px;height:${size}px` })
@@ -218,7 +267,7 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
     let writer: ReturnType<typeof makeWriter> | null = null
 
     const finishWriting = () => {
-      prompt.replaceChildren(h('div.prompt-line', h('span.hanzi.small', word.hanzi), pinyinEl(first.pinyin), sayBtn()))
+      prompt.replaceChildren(h('div.prompt-line', h('span.hanzi.small', word.text), pinyinEl(first.pinyin), sayBtn()))
       done.remove()
       const suggested = suggestWritingGrade(mistakes, chars.length, revealed)
       actions.replaceChildren()
