@@ -1,0 +1,6 @@
+node_modules
+dist
+public/strokes
+.env
+.env.*
+*.local
