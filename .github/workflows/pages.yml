@@ -1,5 +1,5 @@
 name: Deploy to GitHub Pages
-# Builds the app and publishes it to https://bobeic.github.io/chinese-learning-lab/
+# Builds the app and publishes it to https://bobeic.github.io/<repo name>/
 # on every push to main.
 on:
   push:
@@ -26,6 +26,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -15,6 +15,8 @@ interface LabDB extends DBSchema {
 
 export type DB = IDBPDatabase<LabDB>
 
+// The database keeps its original name so progress saved before the rename to
+// Language Learning Lab is still found. Don't change it.
 export function openLabDB(name = 'chinese-learning-lab'): Promise<DB> {
   return openDB<LabDB>(name, 1, {
     upgrade(db) {

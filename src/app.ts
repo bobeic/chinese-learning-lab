@@ -1,6 +1,9 @@
 import { getDeviceId, getSettings, openLabDB, putCards, saveSettings, type DB } from './lib/db'
-import { makeScheduler, reconcileCards, type Scheduler } from './lib/srs'
-import type { Card, Settings, Word } from './lib/types'
+import type { Unit } from './lib/data'
+import { buildQueue, makeScheduler, newPerDay, reconcileCards, type Scheduler, type StudyMode } from './lib/srs'
+import { langOf, type Card, type Language, type Settings, type Word } from './lib/types'
+
+type CustomWord = Word & { addedAt: string }
 
 /** Everything the screens share. Loaded once at start-up. */
 export interface App {
@@ -8,21 +11,49 @@ export interface App {
   settings: Settings
   scheduler: Scheduler
   deviceId: string
+  /** Every word in every language. */
   words: Word[]
   wordById: Map<string, Word>
-  /** Position of each word in the "introduce new words" order. */
-  wordOrder: Map<string, number>
+  /** Per language: position of each word in the "introduce new words" order. */
+  order: Record<Language, Map<string, number>>
+  /** Dutch unit titles, by unit number. */
+  units: Map<number, string>
   cards: Map<string, Card>
 }
 
 export const dataUrl = (file: string) => `${import.meta.env.BASE_URL}data/${file}`
 
+/** The language currently shown. */
+export const lang = (app: App) => app.settings.language
+
+/** Words of the current language, in learning order. */
+export const currentWords = (app: App) => app.words.filter((w) => langOf(w) === lang(app))
+
+export function queueFor(app: App, now: Date, mode: StudyMode = 'both') {
+  const l = lang(app)
+  return buildQueue(
+    [...app.cards.values()],
+    app.order[l],
+    { dayStartHour: app.settings.dayStartHour, perDay: newPerDay(app.settings, l) },
+    now,
+    mode,
+  )
+}
+
+/** Words saved before Dutch was added used `hanzi` for the text. */
+const upgradeWord = <T extends Word>(w: T): T => {
+  const old = w as T & { hanzi?: string }
+  return old.text ? w : { ...w, text: old.hanzi ?? w.id }
+}
+
 export async function loadApp(): Promise<App> {
   const db = await openLabDB()
-  const [settings, deviceId, hsk, custom, cardList] = await Promise.all([
+  const json = <T>(file: string) => fetch(dataUrl(file)).then((r) => r.json() as Promise<T>)
+  const [settings, deviceId, hsk, nl, custom, cardList] = await Promise.all([
     getSettings(db),
     getDeviceId(db),
-    fetch(dataUrl('hsk.json')).then((r) => r.json() as Promise<Word[]>),
+    json<Word[]>('hsk.json'),
+    json<{ units: Unit[]; words: Word[] }>('nl.json'),
     db.getAll('customWords'),
     db.getAll('cards'),
   ])
@@ -33,21 +64,26 @@ export async function loadApp(): Promise<App> {
     scheduler: await makeScheduler(settings),
     words: [],
     wordById: new Map(),
-    wordOrder: new Map(),
+    order: { zh: new Map(), nl: new Map() },
+    units: new Map(nl.units.map((u) => [u.level, u.title])),
     cards: new Map(cardList.map((c) => [c.id, c])),
   }
-  setWords(app, hsk, custom)
+  setWords(app, [...hsk, ...nl.words], custom.map(upgradeWord))
   await reconcile(app)
   return app
 }
 
-/** Your own words come first (newest first), then HSK in level and frequency order. */
-export function setWords(app: App, hsk: Word[], custom: (Word & { addedAt: string })[]): void {
+/** Your own words come first (newest first), then the built-in lists in their order. */
+export function setWords(app: App, builtIn: Word[], custom: CustomWord[]): void {
   const mine = [...custom].sort((a, b) => b.addedAt.localeCompare(a.addedAt))
-  const hskOnly = hsk.filter((w) => !custom.some((c) => c.id === w.id))
-  app.words = [...mine, ...hskOnly]
+  const ids = new Set(mine.map((w) => w.id))
+  app.words = [...mine, ...builtIn.filter((w) => !ids.has(w.id))]
   app.wordById = new Map(app.words.map((w) => [w.id, w]))
-  app.wordOrder = new Map(app.words.map((w, i) => [w.id, i]))
+  app.order = { zh: new Map(), nl: new Map() }
+  for (const w of app.words) {
+    const order = app.order[langOf(w)]
+    order.set(w.id, order.size)
+  }
 }
 
 export async function reconcile(app: App): Promise<void> {
@@ -64,15 +100,14 @@ export async function updateSettings(app: App, s: Settings): Promise<void> {
   await reconcile(app)
 }
 
-export async function addCustomWord(app: App, word: Word, writing: boolean): Promise<void> {
-  const w = { ...word, custom: true, addedAt: new Date().toISOString() }
+export async function addCustomWord(app: App, word: Word, produce: boolean): Promise<void> {
+  const w: CustomWord = { ...word, custom: true, addedAt: new Date().toISOString() }
   await app.db.put('customWords', w)
-  const custom = await app.db.getAll('customWords')
-  const hsk = app.words.filter((x) => !x.custom)
-  setWords(app, hsk, custom)
+  const custom = (await app.db.getAll('customWords')).map(upgradeWord)
+  setWords(app, app.words.filter((x) => !x.custom), custom)
   await reconcile(app)
-  const write = app.cards.get(`${w.id}:write`)
-  if (write && write.enabled !== writing) await setCardEnabled(app, write, writing)
+  const card = [...app.cards.values()].find((c) => c.wordId === w.id && c.kind !== 'read')
+  if (card && card.enabled !== produce) await setCardEnabled(app, card, produce)
 }
 
 export async function setCardEnabled(app: App, card: Card, enabled: boolean): Promise<void> {

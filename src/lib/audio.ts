@@ -1,27 +1,29 @@
-let voice: SpeechSynthesisVoice | null | undefined
+const voices = new Map<string, SpeechSynthesisVoice | null>()
 
-function pickVoice(): SpeechSynthesisVoice | null {
-  const voices = speechSynthesis.getVoices()
+function pickVoice(lang: string): SpeechSynthesisVoice | null {
+  const all = speechSynthesis.getVoices()
+  const base = lang.split('-')[0]
   return (
-    voices.find((v) => v.lang === 'zh-CN') ??
-    voices.find((v) => v.lang.replace('_', '-').startsWith('zh-CN')) ??
-    voices.find((v) => v.lang.startsWith('zh')) ??
+    all.find((v) => v.lang.replace('_', '-') === lang) ??
+    all.find((v) => v.lang.startsWith(base)) ??
     null
   )
 }
 
 export const canSpeak = () => typeof speechSynthesis !== 'undefined'
 
-/** Reads Chinese text aloud with the device's built-in voice. */
-export function speak(text: string): void {
+/** Reads text aloud with the device's built-in voice, e.g. speak('你好', 'zh-CN'). */
+export function speak(text: string, lang: string): void {
   if (!canSpeak()) return
-  if (!voice) voice = pickVoice()
+  if (!voices.get(lang)) voices.set(lang, pickVoice(lang))
   speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.lang = 'zh-CN'
-  u.rate = 0.85
+  // "..." in phrases like "Ik ben ... jaar oud" reads better as a short pause.
+  const u = new SpeechSynthesisUtterance(text.replace(/\.\.\./g, ', '))
+  u.lang = lang
+  u.rate = lang.startsWith('zh') ? 0.85 : 0.9
+  const voice = voices.get(lang)
   if (voice) u.voice = voice
   speechSynthesis.speak(u)
 }
 
-if (canSpeak()) speechSynthesis.addEventListener?.('voiceschanged', () => (voice = pickVoice()))
+if (canSpeak()) speechSynthesis.addEventListener?.('voiceschanged', () => voices.clear())

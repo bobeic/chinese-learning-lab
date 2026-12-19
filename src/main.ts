@@ -21,7 +21,7 @@ void navigator.storage?.persist?.()
 const main = h('main')
 const nav = h('nav.tabs')
 document.querySelector('#app')!.replaceChildren(main, nav)
-main.append(h('p.loading', '加载中… Loading'))
+main.append(h('p.loading', 'Loading…'))
 
 let cleanup: () => void = () => {}
 

@@ -31,8 +31,8 @@ describe('levelProgress', () => {
       ),
     )
     expect(levelProgress([word('一'), word('二'), word('三'), word('四', 2)], cards)).toEqual([
-      { level: 1, total: 3, readStarted: 2, readLearned: 1, writeLearned: 1 },
-      { level: 2, total: 1, readStarted: 0, readLearned: 0, writeLearned: 0 },
+      { level: 1, total: 3, readStarted: 2, readLearned: 1, produceLearned: 1 },
+      { level: 2, total: 1, readStarted: 0, readLearned: 0, produceLearned: 0 },
     ])
   })
 })
@@ -49,7 +49,7 @@ describe('summarise', () => {
     const at = new Date(2026, 11, 19, 9)
     const cards = new Map([card('一', 'read', State.Learning, at.toISOString())].map((c) => [c.id, c]))
     const s = summarise([log(at), log(at, 'write', 54_000), log(at, 'read', 10 * 60_000)], cards, since)
-    expect(s).toEqual({ reviews: 3, newWords: 1, writingReviews: 1, minutes: 3 })
+    expect(s).toEqual({ reviews: 3, newWords: 1, produceReviews: 1, minutes: 3 })
   })
 })
 
