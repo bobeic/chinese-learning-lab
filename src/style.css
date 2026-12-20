@@ -185,3 +185,7 @@ body.in-session main { padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
 .tip { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; max-width: 34ch; }
 .card.lang-nl .answer { gap: 4px; }
 .w-phrase { font-size: 1.05rem; font-weight: 600; min-width: 7rem; max-width: 9rem; overflow-wrap: anywhere; }
+
+.stroke-status { margin: 0; min-height: 1.4em; font-size: 0.9rem; color: var(--muted); }
+.stroke-status.good { color: var(--t3); }
+.stroke-status.bad { color: var(--t1); }

@@ -260,7 +260,10 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
     const size = Math.max(200, Math.min(360, root.clientWidth - 24, window.innerHeight - 300))
     const done = h('div.written')
     const box = h('div.writebox', { style: `width:${size}px;height:${size}px` })
-    body.append(done, box)
+    // Live feedback: a right stroke snaps into a neat version, a wrong one fades away.
+    // This line says which happened, so a vanished stroke isn't a mystery.
+    const status = h('p.stroke-status', 'Write the first stroke. Right strokes snap into place; wrong ones fade.')
+    body.append(done, box, status)
     let index = 0
     let mistakes = 0
     let revealed = false
@@ -269,6 +272,7 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
     const finishWriting = () => {
       prompt.replaceChildren(h('div.prompt-line', h('span.hanzi.small', word.text), pinyinEl(first.pinyin), sayBtn()))
       done.remove()
+      status.remove()
       const suggested = suggestWritingGrade(mistakes, chars.length, revealed)
       actions.replaceChildren()
       body.append(
@@ -291,7 +295,18 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
       void writer.quiz({
         showHintAfterMisses: app.settings.hintAfterMisses,
         leniency: 1.1,
-        onMistake: () => mistakes++,
+        onMistake: (d) => {
+          mistakes++
+          status.className = 'stroke-status bad'
+          status.textContent =
+            d.mistakesOnStroke >= app.settings.hintAfterMisses
+              ? 'Not quite. Follow the flashing hint for this stroke.'
+              : 'Not quite, so it faded. Check the stroke order and direction, then try again.'
+        },
+        onCorrectStroke: (d) => {
+          status.className = 'stroke-status good'
+          status.textContent = d.strokesRemaining ? `✓ ${d.strokesRemaining} stroke${d.strokesRemaining === 1 ? '' : 's'} to go` : '✓ Done'
+        },
         onComplete: () => {
           done.append(h('span.done-char', ch))
           index++
