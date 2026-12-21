@@ -87,6 +87,84 @@ export function parseDutch(source: string): { units: Unit[]; words: Word[] } {
   return { units, words }
 }
 
+export interface Lesson {
+  n: number
+  title: string
+  /** Suggested after this vocab unit. */
+  after: number | null
+  /** Explanation paragraphs; **bold** marks key forms. */
+  body: string[]
+  examples: { nl: string; en: string }[]
+}
+
+/**
+ * Parses the Dutch grammar course (content/nl-grammar.txt). See the header of
+ * that file for the format. Exercises become Words with `grammar` set.
+ */
+export function parseGrammar(source: string): { lessons: Lesson[]; exercises: Word[] } {
+  const lessons: Lesson[] = []
+  const exercises: Word[] = []
+  let lesson: Lesson | null = null
+  let count = 0
+  source.split('\n').forEach((raw, i) => {
+    const line = raw.trim()
+    const where = `nl-grammar.txt line ${i + 1}`
+    if (!line || (line.startsWith('#') && !line.startsWith('## '))) return
+    const head = /^##\s*Lesson\s+(\d+)\s*:\s*(.+)$/i.exec(line)
+    if (head) {
+      lesson = { n: Number(head[1]), title: head[2].trim(), after: null, body: [], examples: [] }
+      if (lessons.some((l) => l.n === lesson!.n)) throw new Error(`${where}: lesson ${lesson.n} appears twice`)
+      lessons.push(lesson)
+      count = 0
+      return
+    }
+    if (!lesson) throw new Error(`${where}: text before the first "## Lesson" heading`)
+    const current: Lesson = lesson
+    if (line.startsWith('after:')) current.after = Number(line.slice(6).trim()) || null
+    else if (line.startsWith('>')) current.body.push(line.slice(1).trim())
+    else if (line.startsWith('eg:')) {
+      const [nl, en] = line.slice(3).split('|').map((x) => x.trim())
+      if (!nl || !en) throw new Error(`${where}: expected "eg: Dutch | English"`)
+      current.examples.push({ nl, en })
+    } else if (line.startsWith('ex:')) {
+      const [prompt, answers, en] = line.slice(3).split('|').map((x) => x.trim())
+      if (!prompt?.includes('___') || !answers || !en) throw new Error(`${where}: expected "ex: sentence with ___ | answer | English"`)
+      count++
+      exercises.push({
+        id: `nl:g${current.n}.${count}`,
+        text: prompt,
+        lang: 'nl',
+        forms: [{ meanings: [en] }],
+        level: null,
+        freq: current.n * 100 + count,
+        grammar: { lesson: current.n, answers: answers.split('/').map((a) => a.trim()) },
+      })
+    } else throw new Error(`${where}: don't know what to do with "${line}"`)
+  })
+  lessons.sort((a, b) => a.n - b.n)
+  exercises.sort((a, b) => a.freq - b.freq)
+  return { lessons, exercises }
+}
+
+/** Lower-case, no punctuation or extra spaces, curly quotes made straight. */
+const normalise = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/[.,!?;:"()]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+/** Is a typed answer one of the accepted answers? Ignores case and punctuation. */
+export function checkAnswer(typed: string, answers: string[]): boolean {
+  const t = normalise(typed)
+  return !!t && answers.some((a) => normalise(a) === t)
+}
+
+/** The exercise sentence with the gap filled in, for audio and the answer. */
+export const fillGap = (prompt: string, answer: string) =>
+  prompt.replace('___', answer).replace(/\s*\([^)]*\)\s*$/, '').replace(/^(\p{Ll})/u, (c) => c.toUpperCase())
+
 /** The Chinese characters in a word (drops punctuation, letters and symbols like …). */
 export function hanziOf(text: string): string[] {
   return [...text].filter((ch) => /\p{Script=Han}/u.test(ch))

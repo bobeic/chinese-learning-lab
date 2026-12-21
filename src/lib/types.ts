@@ -32,16 +32,21 @@ export interface Word {
   custom?: boolean
   /** A usage or pronunciation tip, shown with the answer. */
   tip?: string
+  /** Set on grammar exercises: which lesson, and the accepted answers for the gap. */
+  grammar?: { lesson: number; answers: string[] }
 }
+
+export const isGrammar = (w: Word) => !!w.grammar
 
 export const langOf = (w: Pick<Word, 'lang'>): Language => w.lang ?? 'zh'
 
 /**
+ * cloze = grammar exercise: fill in the gap
  * read  = recognise it (Chinese: read the characters; Dutch: hear and read the phrase)
  * write = Chinese only: write the characters by hand
  * say   = Dutch only: see the English, say the Dutch out loud
  */
-export type CardKind = 'read' | 'write' | 'say'
+export type CardKind = 'read' | 'write' | 'say' | 'cloze'
 
 /** The "produce it yourself" card for each language. */
 export const PRODUCE_KIND: Record<Language, CardKind> = { zh: 'write', nl: 'say' }
@@ -88,6 +93,10 @@ export interface Settings {
   newWordsPerDay: number
   /** Dutch new phrases/words a day. */
   nlNewWordsPerDay: number
+  /** Dutch new grammar exercises a day (from lessons you've started). */
+  nlGrammarPerDay: number
+  /** Dutch grammar lessons you've read and started practising. */
+  nlLessonsStarted: number[]
   /** Writing cards are on by default for HSK words up to this level (0 = off). */
   writingUpToLevel: number
   /** Show hints on writing cards after this many wrong tries at one stroke. */
@@ -102,6 +111,8 @@ export const DEFAULT_SETTINGS: Settings = {
   language: 'zh',
   newWordsPerDay: 7,
   nlNewWordsPerDay: 6,
+  nlGrammarPerDay: 4,
+  nlLessonsStarted: [],
   writingUpToLevel: 2,
   hintAfterMisses: 3,
   desiredRetention: 0.9,

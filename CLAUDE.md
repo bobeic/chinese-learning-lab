@@ -10,6 +10,8 @@ PWA for iPhone + laptop, FSRS scheduling, one language shown at a time (switch a
 - **Chinese** (simplified): reading cards + handwriting cards (stroke-order checked with Hanzi Writer). HSK 3.0 L1-4.
 - **Dutch** (Netherlands, from scratch, goal: talk with grandparents in ~a year): recognise cards
   (hear/read → meaning) and "say it" cards (English → say Dutch aloud, check with TTS). Deck in `content/nl.txt`.
+  Grammar: lessons in `content/nl-grammar.txt` (Grammar tab); each exercise is a `cloze` card
+  (type the missing word), on only for lessons he has started (`nlLessonsStarted`), 4 new a day.
 - Budget: ~15 min/day per language. Just for Toby: no accounts, no deck import/export for now.
 
 ## Stack
@@ -23,10 +25,11 @@ PWA for iPhone + laptop, FSRS scheduling, one language shown at a time (switch a
 
 ```
 src/lib/     DOM-free logic (unit tested): srs.ts (queue + FSRS), data.ts, db.ts, stats.ts, pinyin.ts
-src/ui/      screens: study.ts, words.ts, add.ts, progress.ts; lang.ts (switch, labels, audio)
+src/ui/      screens: study.ts, words.ts, grammar.ts, add.ts, progress.ts; lang.ts (switch, labels, audio)
 src/app.ts   shared state, loading, settings, per-language queues
 content/     nl.txt: the Dutch deck, hand-edited ("Dutch | English | tip" under "# Unit N: Title")
-scripts/     build-data.ts (HSK lists -> public/data), build-nl.ts (nl.txt -> nl.json), copy-strokes.ts
+             nl-grammar.txt: grammar lessons + fill-the-gap exercises (ids nl:g<lesson>.<n>)
+scripts/     build-data.ts (HSK lists -> public/data), build-nl.ts (nl.txt -> nl.json, nl-grammar.txt -> nl-grammar.json), copy-strokes.ts
 public/data  hsk.json, dict.json (Chinese quick add), nl.json; committed
 ```
 

@@ -1,0 +1,247 @@
+# Dutch grammar course (beginner, A1 to A2), written for this app.
+# Format:
+#   ## Lesson N: Title          starts a lesson
+#   after: U                    suggested after vocab unit U
+#   > text                      explanation (one paragraph per line, **bold** allowed)
+#   eg: Dutch | English         example sentence (with audio)
+#   ex: Sentence with ___ | answer[/other answer] | English meaning
+# Practice cards from a lesson join your reviews once you tap "Start practising".
+
+## Lesson 1: To be (zijn)
+after: 1
+> **zijn** (to be) is irregular, like "to be" in English. Learn it by heart: **ik ben**, **jij bent**, **u bent**, **hij/zij/het is**, **wij zijn**, **jullie zijn**, **zij zijn**.
+> **je** and **jij** both mean "you". **jij** is the stressed form. **u** is the polite "you" and always takes **bent**.
+> **ze** and **zij** mean "she" or "they": the verb tells you which.
+eg: Ik ben moe. | I'm tired.
+eg: Ben jij blij? | Are you happy?
+eg: Zij zijn in de tuin. | They're in the garden.
+ex: Ik ___ Toby. | ben | I am Toby.
+ex: Jij ___ mijn opa. | bent | You are my grandpa.
+ex: Hij ___ moe. | is | He is tired.
+ex: Wij ___ familie. | zijn | We are family.
+ex: Jullie ___ lief. | zijn | You (all) are sweet.
+ex: Oma ___ in de keuken. | is | Grandma is in the kitchen.
+ex: U ___ heel aardig. | bent | You (polite) are very kind.
+ex: ___ je moe? | ben | Are you tired?
+
+## Lesson 2: To have (hebben)
+after: 2
+> **hebben** (to have): **ik heb**, **jij hebt**, **u hebt** (or **u heeft**), **hij/zij/het heeft**, **wij hebben**, **jullie hebben**, **zij hebben**.
+> Dutch uses **hebben** for some feelings where English uses "to be": **ik heb honger** (I'm hungry), **ik heb dorst** (I'm thirsty), **ik heb het koud** (I'm cold).
+eg: Ik heb een broer. | I have a brother.
+eg: Heeft oma een hond? | Does grandma have a dog?
+eg: Ik heb honger. | I'm hungry.
+ex: Ik ___ een zus. | heb | I have a sister.
+ex: Hij ___ een fiets. | heeft | He has a bike.
+ex: Wij ___ een tuin. | hebben | We have a garden.
+ex: ___ jij een auto? | heb | Do you have a car?
+ex: Opa ___ dorst. | heeft | Grandpa is thirsty.
+ex: Ik ___ honger. | heb | I'm hungry.
+ex: Zij ___ drie kinderen. | hebben | They have three children.
+
+## Lesson 3: Present tense of regular verbs
+after: 3
+> Take the infinitive and remove **-en** to get the **stem**: werken → **werk**, wonen → **woon** (keep the long vowel sound by doubling it), zitten → **zit** (no double consonant at the end).
+> **ik** + stem: ik werk. **jij / u / hij / zij / het** + stem + **t**: jij werkt, hij werkt. **wij / jullie / zij** (plural) + the whole infinitive: wij werken.
+> If the stem already ends in **t**, don't add another: ik zit, hij zit.
+eg: Ik woon in Engeland. | I live in England.
+eg: Hij werkt in de stad. | He works in town.
+eg: Wij spreken Nederlands. | We speak Dutch.
+ex: Ik ___ in Engeland. (wonen) | woon | I live in England.
+ex: Hij ___ met computers. (werken) | werkt | He works with computers.
+ex: Wij ___ koffie. (drinken) | drinken | We drink coffee.
+ex: Oma ___ graag. (koken) | kookt | Grandma likes cooking.
+ex: Jij ___ goed Nederlands. (spreken) | spreekt | You speak good Dutch.
+ex: Ik ___ elke dag. (leren) | leer | I learn every day.
+ex: Zij ___ op de bank. (zitten) | zit | She is sitting on the sofa.
+ex: Jullie ___ veel. (lachen) | lachen | You (all) laugh a lot.
+
+## Lesson 4: The verb comes second
+after: 4
+> In a normal Dutch sentence the verb is always the **second** part. If you start with something other than the subject (a time, a place), the subject moves **after** the verb.
+> Ik ga morgen naar oma. → **Morgen ga ik** naar oma. Never "Morgen ik ga".
+eg: Vandaag ben ik moe. | Today I'm tired.
+eg: In Engeland regent het veel. | In England it rains a lot.
+eg: Morgen bel ik je. | I'll call you tomorrow.
+ex: Vandaag ___ ik moe. (zijn) | ben | Today I am tired.
+ex: Morgen ___ ik naar opa. (gaan) | ga | Tomorrow I'm going to grandpa's.
+ex: In de zomer ___ het warm. (zijn) | is | In summer it is warm.
+ex: Nu ___ wij koffie. (drinken) | drinken | Now we're drinking coffee.
+ex: Morgen ___ ik je. (bellen) | bel | I'll call you tomorrow.
+ex: Vandaag ___ oma soep. (maken) | maakt | Today grandma is making soup.
+
+## Lesson 5: Asking questions
+after: 5
+> For a yes/no question, put the verb **first**: Jij woont hier → **Woon jij** hier?
+> With a question word (wat, waar, wie, wanneer, hoe, waarom), the question word comes first, then the verb: **Waar woon je?**
+> Watch out: when **jij/je** comes right after the verb, the **-t is dropped**: jij woont → woon jij? jij werkt → werk je?
+eg: Woon je hier? | Do you live here?
+eg: Waar werk je? | Where do you work?
+eg: Hoe gaat het met je? | How are you doing?
+ex: ___ je hier? (wonen) | woon | Do you live here?
+ex: Waar ___ je? (werken) | werk | Where do you work?
+ex: ___ jij koffie? (drinken) | drink | Do you drink coffee?
+ex: Wat ___ hij? (doen) | doet | What is he doing?
+ex: ___ het goed met je? (gaan) | gaat | Is it going well with you?
+ex: Wanneer ___ jullie terug? (komen) | komen | When are you (all) coming back?
+ex: ___ is de keuken? | waar | Where is the kitchen?
+
+## Lesson 6: de, het and een
+after: 6
+> Dutch has two words for "the": **de** and **het**. About two thirds of nouns are **de** words. You mostly have to learn which one with the word (the Words list shows it).
+> Some help: people and most professions are **de** (de man, de vrouw). Words ending in **-je** (little things) are always **het** (het huisje). **All plurals use de**: het kind → de kinderen.
+> "A/an" is always **een** (pronounced like "un").
+eg: de man, het huis | the man, the house
+eg: het kind, de kinderen | the child, the children
+eg: Ik heb een hond. | I have a dog.
+ex: ___ huis is mooi. | het | The house is beautiful.
+ex: ___ vrouw is aardig. | de | The woman is kind.
+ex: ___ kinderen spelen buiten. | de | The children are playing outside.
+ex: ___ kind slaapt. | het | The child is sleeping.
+ex: ___ huisje is klein. | het | The little house is small.
+ex: ___ tafel is groot. | de | The table is big.
+
+## Lesson 7: Plurals
+after: 7
+> Most plurals add **-en**: de boom → de bomen, het boek → de boeken. Spelling changes to keep the vowel sound: one long vowel (**boom → bomen**), double consonant after a short vowel (**kat → katten**).
+> Words ending in **-el, -em, -en, -er, -je** and most loanwords add **-s**: de tafel → de tafels, het meisje → de meisjes, de auto → de auto's.
+eg: de appel, de appels | the apple, the apples
+eg: de kat, de katten | the cat, the cats
+ex: één boek, twee ___ | boeken | one book, two books
+ex: één tafel, drie ___ | tafels | one table, three tables
+ex: één kat, twee ___ | katten | one cat, two cats
+ex: één auto, twee ___ | auto's | one car, two cars
+ex: één dag, vijf ___ | dagen | one day, five days
+ex: één kopje, twee ___ | kopjes | one cup, two cups
+
+## Lesson 8: niet or geen?
+after: 8
+> Use **geen** to say "no / not a / not any" before a noun that would otherwise have **een** or no article: Ik heb een hond → Ik heb **geen** hond.
+> Use **niet** for everything else: verbs, adjectives, and nouns with de/het/mijn. Ik ben **niet** moe. Ik zie de kat **niet**.
+eg: Ik heb geen tijd. | I don't have time.
+eg: Ik ben niet moe. | I'm not tired.
+eg: Hij drinkt geen koffie. | He doesn't drink coffee.
+ex: Ik heb ___ auto. | geen | I don't have a car.
+ex: Ik ben ___ moe. | niet | I'm not tired.
+ex: Hij drinkt ___ koffie. | geen | He doesn't drink coffee.
+ex: Het is ___ koud. | niet | It isn't cold.
+ex: Ik begrijp het ___. | niet | I don't understand it.
+ex: Wij hebben ___ kinderen. | geen | We don't have children.
+ex: Ik werk vandaag ___. | niet | I'm not working today.
+
+## Lesson 9: Adjectives get an -e (mostly)
+after: 10
+> An adjective **after** the noun never changes: de tuin is **mooi**.
+> **Before** the noun it usually gets **-e**: de **mooie** tuin, een **mooie** tuin, **mooie** bloemen.
+> One exception: a **het** word with **een** (or no article): een **mooi** huis, but het **mooie** huis.
+eg: een mooie tuin | a lovely garden
+eg: een groot huis | a big house
+eg: het grote huis | the big house
+ex: de ___ tuin (mooi) | mooie | the lovely garden
+ex: een ___ huis (groot) | groot | a big house
+ex: het ___ huis (groot) | grote | the big house
+ex: een ___ man (oud) | oude | an old man
+ex: De soep is ___. (lekker) | lekker | The soup is tasty.
+ex: een ___ kind (klein) | klein | a small child
+ex: ___ mensen (aardig) | aardige | kind people
+
+## Lesson 10: mijn, jouw, zijn... (possessives)
+after: 3
+> **mijn** (my), **jouw / je** (your), **uw** (your, polite), **zijn** (his), **haar** (her), **ons / onze** (our), **jullie** (your, plural), **hun** (their).
+> **ons** is for **het** words (ons huis), **onze** for **de** words and plurals (onze tuin, onze kinderen).
+eg: Mijn oma woont in Nederland. | My grandma lives in the Netherlands.
+eg: Hoe gaat het met je moeder? | How is your mother?
+eg: Ons huis is klein. | Our house is small.
+ex: ___ moeder doet de groeten. (my) | mijn | My mother says hello.
+ex: Is dat ___ fiets? (your) | jouw/je | Is that your bike?
+ex: ___ huis is groot. (our, het huis) | ons | Our house is big.
+ex: ___ tuin is mooi. (our, de tuin) | onze | Our garden is lovely.
+ex: Opa en ___ broer. (his) | zijn | Grandpa and his brother.
+ex: Oma en ___ zus. (her) | haar | Grandma and her sister.
+ex: ___ kinderen zijn groot. (their) | hun | Their children are grown up.
+
+## Lesson 11: willen, kunnen, moeten (+ verb at the end)
+after: 8
+> Modal verbs (**willen** want, **kunnen** can, **moeten** must, **mogen** may) are followed by a second verb in its full form, which goes to the **end** of the sentence.
+> Ik **wil** koffie **drinken**. Kun je wat langzamer **praten**?
+> Forms: ik wil / jij wilt / hij wil; ik kan / jij kunt / hij kan; ik moet / jij moet / hij moet.
+eg: Ik wil Nederlands leren. | I want to learn Dutch.
+eg: Kun je dat herhalen? | Can you repeat that?
+eg: Ik moet morgen werken. | I have to work tomorrow.
+ex: Ik wil koffie ___. (drinken) | drinken | I want to drink coffee.
+ex: Ik ___ morgen werken. (moeten) | moet | I have to work tomorrow.
+ex: ___ je dat herhalen? (kunnen) | kun/kan | Can you repeat that?
+ex: Hij ___ niet komen. (kunnen) | kan | He can't come.
+ex: Wij willen oma ___. (helpen) | helpen | We want to help grandma.
+ex: ___ ik iets vragen? (mogen) | mag | May I ask something?
+
+## Lesson 12: Talking about the future
+after: 12
+> Easiest way: **gaan** + infinitive at the end, like "going to": Ik **ga** volgend jaar Nederlands **leren**.
+> Or just use the present tense with a time word, which Dutch does a lot: **Morgen bel ik je.** (I'll call you tomorrow.)
+> **zullen** is more formal or for promises: Ik **zal** je bellen. **Zullen we...?** means "Shall we...?"
+eg: Ik ga je bellen. | I'm going to call you.
+eg: Zullen we een wandeling maken? | Shall we go for a walk?
+eg: Volgend jaar kom ik weer. | I'll come again next year.
+ex: Ik ___ je bellen. (gaan) | ga | I'm going to call you.
+ex: ___ we een wandeling maken? (zullen) | zullen | Shall we go for a walk?
+ex: Volgend jaar ___ ik weer. (komen) | kom | Next year I'll come again.
+ex: Wij gaan samen ___. (eten) | eten | We're going to eat together.
+ex: Ik ___ je een foto sturen. (zullen) | zal | I'll send you a photo.
+
+## Lesson 13: Past tense with hebben (ik heb gewerkt)
+after: 11
+> To talk about the past, Dutch mostly uses **hebben + past participle** at the end: Ik **heb** veel **gewerkt**.
+> Regular participle: **ge + stem + t or d**. Use **t** if the stem ends in one of the letters of **'t kofschip** (t, k, f, s, ch, p): werken → gewerkt, koken → gekookt. Otherwise **d**: wonen → gewoond, leren → geleerd.
+> Common irregulars: doen → gedaan, zien → gezien, eten → gegeten, drinken → gedronken, slapen → geslapen.
+eg: Ik heb veel gewerkt. | I've worked a lot.
+eg: Wat heb je gedaan? | What have you been doing?
+eg: Oma heeft soep gekookt. | Grandma made soup.
+ex: Ik heb veel ___. (werken) | gewerkt | I've worked a lot.
+ex: Oma heeft soep ___. (koken) | gekookt | Grandma has made soup.
+ex: Ik heb in Londen ___. (wonen) | gewoond | I've lived in London.
+ex: Wat heb je ___? (doen) | gedaan | What have you done?
+ex: Ik heb goed ___. (slapen) | geslapen | I slept well.
+ex: Wij ___ samen gegeten. (hebben) | hebben | We ate together.
+ex: Ik heb veel ___. (leren) | geleerd | I've learned a lot.
+
+## Lesson 14: Past tense with zijn (ik ben gegaan)
+after: 12
+> Verbs of **movement to a place** or **change** use **zijn** instead of hebben: Ik **ben** naar Nederland **gegaan**. Hij **is** gekomen.
+> The common ones: gaan → **gegaan**, komen → **gekomen**, blijven → **gebleven**, worden → **geworden**, beginnen → **begonnen**, stoppen → **gestopt**, verhuizen → **verhuisd**, zijn → **geweest**.
+eg: Ik ben op vakantie geweest. | I've been on holiday.
+eg: Wanneer ben je gekomen? | When did you arrive?
+eg: Ik ben verhuisd. | I've moved house.
+ex: Ik ___ naar Nederland gegaan. | ben | I went to the Netherlands.
+ex: Hij is gisteren ___. (komen) | gekomen | He came yesterday.
+ex: Wij ___ thuis gebleven. | zijn | We stayed at home.
+ex: Ik ben op vakantie ___. (zijn) | geweest | I've been on holiday.
+ex: ___ je verhuisd? | ben | Have you moved house?
+ex: Ik ben met hardlopen ___. (beginnen) | begonnen | I've started running.
+
+## Lesson 15: omdat, dat, als (verb to the end)
+after: 13
+> After words like **omdat** (because), **dat** (that), **als** (if/when) and **wanneer**, the verb goes to the **end** of that part of the sentence.
+> Ik leer Nederlands **omdat** ik met jullie wil **praten**. Ik denk **dat** het morgen **regent**.
+> **want** also means because but does **not** move the verb: Ik ben moe, **want** ik **heb** slecht geslapen.
+eg: Ik leer Nederlands omdat ik met jullie wil praten. | I'm learning Dutch because I want to talk with you.
+eg: Ik denk dat het morgen regent. | I think it will rain tomorrow.
+eg: Als het mooi weer is, gaan we wandelen. | If the weather's nice, we'll go for a walk.
+ex: Ik ben blij omdat ik hier ___. (zijn) | ben | I'm happy because I'm here.
+ex: Ik denk dat het morgen ___. (regenen) | regent | I think it'll rain tomorrow.
+ex: Ik ben moe, want ik ___ slecht geslapen. (hebben) | heb | I'm tired because I slept badly.
+ex: Als het mooi weer ___, gaan we wandelen. (zijn) | is | If the weather is nice, we'll go walking.
+ex: Ik weet niet waar hij ___. (wonen) | woont | I don't know where he lives.
+
+## Lesson 16: Separable verbs (opstaan → ik sta op)
+after: 8
+> Some verbs have a little prefix (**op**staan, **mee**gaan, **terug**komen, **op**bellen). In a normal sentence the prefix splits off and goes to the **end**: Ik **sta** om zeven uur **op**.
+> In the infinitive (after willen, gaan...) it stays together: Ik wil morgen vroeg **opstaan**.
+eg: Ik sta om zeven uur op. | I get up at seven.
+eg: Ga je mee? | Are you coming along?
+eg: Ik kom volgend jaar terug. | I'm coming back next year.
+ex: Ik sta om zeven uur ___. (opstaan) | op | I get up at seven.
+ex: ___ je mee? (meegaan) | ga | Are you coming along?
+ex: Ik kom volgend jaar ___. (terugkomen) | terug | I'm coming back next year.
+ex: Ik bel je morgen ___. (opbellen) | op | I'll ring you tomorrow.
+ex: Ik wil morgen vroeg ___. (opstaan) | opstaan | I want to get up early tomorrow.

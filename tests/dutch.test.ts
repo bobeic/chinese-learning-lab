@@ -70,3 +70,73 @@ describe('Dutch cards', () => {
     expect(next.due).toEqual([])
   })
 })
+
+import { checkAnswer, fillGap, parseGrammar } from '../src/lib/data'
+
+describe('grammar course', () => {
+  const src = `# comment
+## Lesson 1: To be
+after: 1
+> **ik ben**, jij bent
+eg: Ik ben moe. | I'm tired.
+ex: Ik ___ Toby. | ben | I am Toby.
+ex: ___ je moe? | ben | Are you tired?
+## Lesson 2: Modals
+ex: ___ je dat herhalen? (kunnen) | kun/kan | Can you repeat that?`
+
+  it('parses lessons, examples and exercises', () => {
+    const g = parseGrammar(src)
+    expect(g.lessons.map((l) => [l.n, l.title, l.after, l.body.length, l.examples.length])).toEqual([
+      [1, 'To be', 1, 1, 1],
+      [2, 'Modals', null, 0, 0],
+    ])
+    expect(g.exercises.map((e) => [e.id, e.grammar])).toEqual([
+      ['nl:g1.1', { lesson: 1, answers: ['ben'] }],
+      ['nl:g1.2', { lesson: 1, answers: ['ben'] }],
+      ['nl:g2.1', { lesson: 2, answers: ['kun', 'kan'] }],
+    ])
+  })
+
+  it('rejects malformed lines', () => {
+    expect(() => parseGrammar('ex: a ___ | b | c')).toThrow('before the first')
+    expect(() => parseGrammar('## Lesson 1: A\nex: no gap | b | c')).toThrow('line 2')
+    expect(() => parseGrammar('## Lesson 1: A\nwhat is this')).toThrow('line 2')
+  })
+
+  it('parses the real course', () => {
+    const g = parseGrammar(readFileSync('content/nl-grammar.txt', 'utf8'))
+    expect(g.lessons.length).toBeGreaterThanOrEqual(15)
+    expect(g.exercises.every((e) => e.text.includes('___'))).toBe(true)
+  })
+
+  it('checks answers ignoring case, spaces and punctuation', () => {
+    expect(checkAnswer(' Ben ', ['ben'])).toBe(true)
+    expect(checkAnswer('kan', ['kun', 'kan'])).toBe(true)
+    expect(checkAnswer('auto’s', ["auto's"])).toBe(true)
+    expect(checkAnswer('bent', ['ben'])).toBe(false)
+    expect(checkAnswer('', ['ben'])).toBe(false)
+  })
+
+  it('fills the gap for audio, dropping the hint in brackets', () => {
+    expect(fillGap('___ je dat herhalen? (kunnen)', 'kun')).toBe('Kun je dat herhalen?')
+    expect(fillGap('Ik ___ Toby.', 'ben')).toBe('Ik ben Toby.')
+  })
+
+  it('only offers exercises from lessons you started, up to the daily limit', () => {
+    const { exercises } = parseGrammar(src)
+    const settings = { ...DEFAULT_SETTINGS, nlLessonsStarted: [1] }
+    const cards = new Map<string, Card>()
+    for (const c of reconcileCards(exercises, cards, settings)) cards.set(c.id, c)
+    expect([...cards.values()].map((c) => [c.id, c.enabled])).toEqual([
+      ['nl:g1.1:cloze', true],
+      ['nl:g1.2:cloze', true],
+      ['nl:g2.1:cloze', false],
+    ])
+    const order = new Map(exercises.map((e, i) => [e.id, i]))
+    const q = buildQueue([...cards.values()], order, { dayStartHour: 4, perDay: 5, grammarPerDay: 1 }, new Date(2026, 11, 21, 12))
+    expect(q.fresh.map((c) => c.id)).toEqual(['nl:g1.1:cloze'])
+    // Starting lesson 2 switches its card on.
+    const changed = reconcileCards(exercises, cards, { ...settings, nlLessonsStarted: [1, 2] })
+    expect(changed.map((c) => [c.id, c.enabled])).toEqual([['nl:g2.1:cloze', true]])
+  })
+})

@@ -58,6 +58,15 @@ export function produceOnByDefault(word: Word, settings: Settings): boolean {
 export function reconcileCards(words: Word[], existing: Map<string, Card>, settings: Settings): Card[] {
   const out: Card[] = []
   for (const w of words) {
+    if (w.grammar) {
+      // One fill-the-gap card, switched on once you start its lesson.
+      const id = cardId(w.id, 'cloze')
+      const enabled = settings.nlLessonsStarted.includes(w.grammar.lesson)
+      const card = existing.get(id)
+      if (!card) out.push({ id, wordId: w.id, kind: 'cloze', fsrs: null, introducedAt: null, enabled })
+      else if (card.enabled !== enabled) out.push({ ...card, enabled })
+      continue
+    }
     for (const kind of ['read', PRODUCE_KIND[langOf(w)]] as CardKind[]) {
       const id = cardId(w.id, kind)
       const enabled = kind === 'read' || produceOnByDefault(w, settings)
@@ -109,7 +118,7 @@ const isLearning = (c: FsrsCard) => c.state === State.Learning || c.state === St
 export function buildQueue(
   cards: Card[],
   wordOrder: Map<string, number>,
-  settings: Pick<Settings, 'dayStartHour'> & { perDay: number },
+  settings: Pick<Settings, 'dayStartHour'> & { perDay: number; grammarPerDay?: number },
   now: Date,
   mode: StudyMode = 'both',
 ): Queue {
@@ -120,11 +129,15 @@ export function buildQueue(
 
   const due: Card[] = []
   let introducedToday = 0
+  let grammarToday = 0
+  const newGrammar: Card[] = []
   const newRead: Card[] = []
   const newProduce: Card[] = []
   for (const c of cards) {
     if (!wordOrder.has(c.wordId)) continue
-    if (c.introducedAt && new Date(c.introducedAt) >= dayStart && c.kind === 'read') introducedToday++
+    const today = !!c.introducedAt && new Date(c.introducedAt) >= dayStart
+    if (today && c.kind === 'read') introducedToday++
+    if (today && c.kind === 'cloze') grammarToday++
     if (!c.enabled) continue
     if (mode === 'read' && c.kind !== 'read') continue
     if (mode === 'produce' && c.kind === 'read') continue
@@ -132,7 +145,8 @@ export function buildQueue(
       const dueAt = new Date(c.fsrs.dueAt)
       if (dueAt <= (isLearning(c.fsrs) ? learnAhead : dayEnd)) due.push(c)
     } else {
-      if (c.kind === 'read') newRead.push(c)
+      if (c.kind === 'cloze') newGrammar.push(c)
+      else if (c.kind === 'read') newRead.push(c)
       else {
         const read = byId.get(cardId(c.wordId, 'read'))
         if (read?.introducedAt && new Date(read.introducedAt) < dayStart) newProduce.push(c)
@@ -142,10 +156,16 @@ export function buildQueue(
   due.sort((a, b) => +new Date(a.fsrs!.dueAt) - +new Date(b.fsrs!.dueAt))
   const order = (a: Card, b: Card) => wordOrder.get(a.wordId)! - wordOrder.get(b.wordId)!
   newRead.sort(order)
+  newGrammar.sort(order)
   newProduce.sort(order)
 
   const limit = newWordLimit(settings.perDay, introducedToday, due.length)
-  const fresh = [...newRead.slice(0, limit), ...newProduce.slice(0, settings.perDay)]
+  const grammarLimit = Math.max(0, Math.min(settings.grammarPerDay ?? 0, limit === 0 ? 0 : Infinity) - grammarToday)
+  const fresh = [
+    ...newRead.slice(0, limit),
+    ...newGrammar.slice(0, grammarLimit),
+    ...newProduce.slice(0, settings.perDay),
+  ]
   const learning = due.filter((c) => isLearning(c.fsrs!)).length
   return { due, fresh, counts: { new: fresh.length, learning, review: due.length - learning } }
 }
