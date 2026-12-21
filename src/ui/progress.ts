@@ -3,6 +3,8 @@ import { exportBackup, importBackup, type Backup } from '../lib/db'
 import { charactersWritten, levelProgress } from '../lib/stats'
 import type { Settings } from '../lib/types'
 import { h } from './dom'
+import { speak, voicesFor } from '../lib/audio'
+import { LANGUAGES } from '../lib/types'
 import { langSwitch, levelName } from './lang'
 import { renderToday } from './today'
 
@@ -95,6 +97,16 @@ export function renderProgress(app: App, root: HTMLElement): void {
     h('p.meta', 'These apply to both languages:'),
     num('desiredRetention', 'Target recall (0.80 to 0.97)', 0.8, 0.97, 0.01),
     num('dayStartHour', 'New day starts at (hour)', 0, 12),
+    h('h2', 'Audio'),
+    h('p.meta', 'Uses the voices built into your phone. If one says "none found", add it in iPhone Settings → Accessibility → Spoken Content → Voices.'),
+    ...LANGUAGES.map((lg) => {
+      const found = voicesFor(lg.speech)
+      return h(
+        'div.setting',
+        h('span', `${lg.flag} ${lg.name}: ${found.length ? found[0].name : 'none found'}`),
+        h('button.small', { onclick: () => speak(lg.id === 'zh' ? '你好，很高兴认识你' : 'Hallo, leuk je te zien', lg.speech) }, 'Test'),
+      )
+    }),
     h('h2', 'Backup'),
     h('p.meta', 'Everything is saved on this device. Sync between phone and laptop is coming next; until then, a backup file is your safety net.'),
     h('div.row', h('button', { onclick: download }, 'Download backup'), h('button', { onclick: () => restore.click() }, 'Restore backup')),
