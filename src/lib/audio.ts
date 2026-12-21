@@ -4,6 +4,50 @@ const silent = new Set<string>()
 
 export const canSpeak = () => typeof speechSynthesis !== 'undefined'
 
+/**
+ * iPhone silent switch: speech counts as "ambient" sound, so it's muted when the
+ * ringer is off. Media playback isn't. Telling Safari this page plays media
+ * (navigator.audioSession, Safari 17+), and on older iOS keeping a silent
+ * <audio> loop running, makes speech play with the ringer off too.
+ * Must start from a tap, which is why it runs on the first speak().
+ */
+let unmuted = false
+let keepAlive: HTMLAudioElement | null = null
+
+/** 0.5 s of silence as a WAV data URL (8 kHz, 8-bit mono). */
+function silentWav(): string {
+  const samples = 4000
+  const bytes = new Uint8Array(44 + samples)
+  const view = new DataView(bytes.buffer)
+  const text = (at: number, s: string) => [...s].forEach((c, i) => (bytes[at + i] = c.charCodeAt(0)))
+  text(0, 'RIFF'); view.setUint32(4, 36 + samples, true); text(8, 'WAVEfmt ')
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true)
+  view.setUint32(24, 8000, true); view.setUint32(28, 8000, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true)
+  text(36, 'data'); view.setUint32(40, samples, true)
+  bytes.fill(128, 44) // 8-bit silence is the midpoint
+  let bin = ''
+  bytes.forEach((b) => (bin += String.fromCharCode(b)))
+  return `data:audio/wav;base64,${btoa(bin)}`
+}
+
+export function unmuteForSilentSwitch(): void {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+  if (session) session.type = 'playback'
+  if (unmuted) {
+    if (keepAlive?.paused) void keepAlive.play().catch(() => {})
+    return
+  }
+  unmuted = true
+  if (session) return
+  keepAlive = new Audio(silentWav())
+  keepAlive.loop = true
+  keepAlive.setAttribute('playsinline', '')
+  void keepAlive.play().catch(() => {})
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) keepAlive?.pause()
+  })
+}
+
 /** Installed voices for a language, best match first (exact region, then same language). */
 export function voicesFor(lang: string): SpeechSynthesisVoice[] {
   if (!canSpeak()) return []
@@ -21,6 +65,7 @@ export function voicesFor(lang: string): SpeechSynthesisVoice[] {
  */
 export function speak(text: string, lang: string): void {
   if (!canSpeak()) return
+  unmuteForSilentSwitch()
   if (!chosen.get(lang)) chosen.set(lang, voicesFor(lang)[0] ?? null)
   // "..." in phrases like "Ik ben ... jaar oud" reads better as a short pause.
   const spoken = text.replace(/\.\.\./g, ', ')
