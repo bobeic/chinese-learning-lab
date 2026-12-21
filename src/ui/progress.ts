@@ -80,6 +80,12 @@ export function renderProgress(app: App, root: HTMLElement): void {
   root.replaceChildren(
     langSwitch(app, () => renderProgress(app, root)),
     h('h1', 'Progress'),
+    h(
+      'div.jump',
+      ...(['Settings', 'Audio', 'Backup'] as const).map((name) =>
+        h('button.small', { onclick: () => root.querySelector(`#sec-${name.toLowerCase()}`)?.scrollIntoView({ behavior: 'smooth' }) }, `${name} ↓`),
+      ),
+    ),
     renderToday(app),
     l === 'zh'
       ? h('p.big-stat', h('b', String(charactersWritten([...app.cards.values()]))), ' characters you can write')
@@ -87,7 +93,7 @@ export function renderProgress(app: App, root: HTMLElement): void {
     h('p.legend', h('span.c-read', `■ ${l === 'zh' ? 'reading' : 'recognising'}`), '  ', h('span.c-write', `■ ${l === 'zh' ? 'writing' : 'speaking'}`), ' (learned = past the learning steps)'),
     levels,
     l === 'nl' ? grammarSummary(app) : '',
-    h('h2', 'Settings'),
+    h('h2', { id: 'sec-settings' }, 'Settings'),
     ...(l === 'zh'
       ? [
           num('newWordsPerDay', 'New Chinese words a day', 0, 50),
@@ -98,7 +104,7 @@ export function renderProgress(app: App, root: HTMLElement): void {
     h('p.meta', 'These apply to both languages:'),
     num('desiredRetention', 'Target recall (0.80 to 0.97)', 0.8, 0.97, 0.01),
     num('dayStartHour', 'New day starts at (hour)', 0, 12),
-    h('h2', 'Audio'),
+    h('h2', { id: 'sec-audio' }, 'Audio'),
     h('p.meta', 'Uses the voices built into your phone. If one says "none found", add it in iPhone Settings → Accessibility → Spoken Content → Voices.'),
     ...LANGUAGES.map((lg) => {
       const found = voicesFor(lg.speech)
@@ -108,7 +114,7 @@ export function renderProgress(app: App, root: HTMLElement): void {
         h('button.small', { onclick: () => speak(lg.id === 'zh' ? '你好，很高兴认识你' : 'Hallo, leuk je te zien', lg.speech) }, 'Test'),
       )
     }),
-    h('h2', 'Backup'),
+    h('h2', { id: 'sec-backup' }, 'Backup'),
     h('p.meta', 'Everything is saved on this device. Sync between phone and laptop is coming next; until then, a backup file is your safety net.'),
     h('div.row', h('button', { onclick: download }, 'Download backup'), h('button', { onclick: () => restore.click() }, 'Restore backup')),
     restore,

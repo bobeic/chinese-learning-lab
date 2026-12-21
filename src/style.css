@@ -207,3 +207,7 @@ body.in-session main { padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
 .gap.wrong { border-color: var(--t1); color: var(--t1); text-decoration: line-through; }
 .feedback.good { color: var(--t3); font-weight: 600; }
 .feedback.bad { color: var(--t1); font-weight: 600; }
+
+/* Progress: jump buttons to the sections at the bottom */
+.jump { display: flex; gap: 8px; flex-wrap: wrap; margin: -4px 0 12px; }
+h2[id^='sec-'] { scroll-margin-top: 16px; }
