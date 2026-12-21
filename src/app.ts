@@ -1,7 +1,7 @@
 import { getDeviceId, getSettings, openLabDB, putCards, saveSettings, type DB } from './lib/db'
-import type { Unit } from './lib/data'
+import type { Lesson, Unit } from './lib/data'
 import { buildQueue, makeScheduler, newPerDay, reconcileCards, type Scheduler, type StudyMode } from './lib/srs'
-import { langOf, type Card, type Language, type Settings, type Word } from './lib/types'
+import { isGrammar, langOf, type Card, type Language, type Settings, type Word } from './lib/types'
 
 type CustomWord = Word & { addedAt: string }
 
@@ -18,6 +18,8 @@ export interface App {
   order: Record<Language, Map<string, number>>
   /** Dutch unit titles, by unit number. */
   units: Map<number, string>
+  /** Dutch grammar lessons, in order. */
+  lessons: Lesson[]
   cards: Map<string, Card>
 }
 
@@ -26,15 +28,19 @@ export const dataUrl = (file: string) => `${import.meta.env.BASE_URL}data/${file
 /** The language currently shown. */
 export const lang = (app: App) => app.settings.language
 
-/** Words of the current language, in learning order. */
-export const currentWords = (app: App) => app.words.filter((w) => langOf(w) === lang(app))
+/** Vocabulary of the current language, in learning order (grammar exercises left out). */
+export const currentWords = (app: App) => app.words.filter((w) => langOf(w) === lang(app) && !isGrammar(w))
 
 export function queueFor(app: App, now: Date, mode: StudyMode = 'both') {
   const l = lang(app)
   return buildQueue(
     [...app.cards.values()],
     app.order[l],
-    { dayStartHour: app.settings.dayStartHour, perDay: newPerDay(app.settings, l) },
+    {
+      dayStartHour: app.settings.dayStartHour,
+      perDay: newPerDay(app.settings, l),
+      grammarPerDay: l === 'nl' ? app.settings.nlGrammarPerDay : 0,
+    },
     now,
     mode,
   )
@@ -49,11 +55,12 @@ const upgradeWord = <T extends Word>(w: T): T => {
 export async function loadApp(): Promise<App> {
   const db = await openLabDB()
   const json = <T>(file: string) => fetch(dataUrl(file)).then((r) => r.json() as Promise<T>)
-  const [settings, deviceId, hsk, nl, custom, cardList] = await Promise.all([
+  const [settings, deviceId, hsk, nl, grammar, custom, cardList] = await Promise.all([
     getSettings(db),
     getDeviceId(db),
     json<Word[]>('hsk.json'),
     json<{ units: Unit[]; words: Word[] }>('nl.json'),
+    json<{ lessons: Lesson[]; exercises: Word[] }>('nl-grammar.json'),
     db.getAll('customWords'),
     db.getAll('cards'),
   ])
@@ -66,9 +73,10 @@ export async function loadApp(): Promise<App> {
     wordById: new Map(),
     order: { zh: new Map(), nl: new Map() },
     units: new Map(nl.units.map((u) => [u.level, u.title])),
+    lessons: grammar.lessons,
     cards: new Map(cardList.map((c) => [c.id, c])),
   }
-  setWords(app, [...hsk, ...nl.words], custom.map(upgradeWord))
+  setWords(app, [...hsk, ...nl.words, ...grammar.exercises], custom.map(upgradeWord))
   await reconcile(app)
   return app
 }

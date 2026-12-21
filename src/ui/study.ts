@@ -1,5 +1,6 @@
 import { lang, queueFor, type App } from '../app'
-import { hanziOf } from '../lib/data'
+import { checkAnswer, fillGap, hanziOf } from '../lib/data'
+import { speak } from '../lib/audio'
 import { saveAnswer, undoAnswer } from '../lib/db'
 import {
   answer,
@@ -28,7 +29,7 @@ const MODES: Record<Language, Record<StudyMode, [string, string]>> = {
   nl: {
     both: ['Study', 'Recognising and speaking'],
     read: ['Recognise only', 'Hear and read the Dutch, recall the meaning'],
-    produce: ['Speaking only', 'See the English, say it in Dutch'],
+    produce: ['Speaking and grammar', 'Say it in Dutch, fill in the gaps'],
   },
 }
 const PRODUCE_WAIT: Record<Language, string> = {
@@ -83,7 +84,7 @@ export function renderStudy(app: App, root: HTMLElement): () => void {
 
 const KIND_LABEL: Record<Language, Partial<Record<Card['kind'], string>>> = {
   zh: { read: 'Reading', write: 'Writing' },
-  nl: { read: 'Recognise', say: 'Say it' },
+  nl: { read: 'Recognise', say: 'Say it', cloze: 'Grammar' },
 }
 
 /** The word in big type: characters for Chinese, a phrase for Dutch. */
@@ -152,7 +153,11 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
     const l = lang(app)
     const meta = h(
       'div.meta',
-      word.level ? levelName(app, l, word.level) : 'My word',
+      word.grammar
+        ? `Lesson ${word.grammar.lesson}: ${app.lessons.find((x) => x.n === word.grammar!.lesson)?.title ?? ''}`
+        : word.level
+          ? levelName(app, l, word.level)
+          : 'My word',
       ' · ',
       KIND_LABEL[l][card.kind] ?? card.kind,
       card.fsrs ? null : h('span.badge', 'new'),
@@ -230,6 +235,49 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
         if (l === 'zh') sayWord(word)
         gradeBar()
       })
+      return
+    }
+
+    if (card.kind === 'cloze' && word.grammar) {
+      // Grammar card: type the missing word, the app checks it.
+      const answers = word.grammar.answers
+      const [before, after] = word.text.split('___')
+      const input = h('input.gap', {
+        type: 'text',
+        autocapitalize: 'off',
+        autocomplete: 'off',
+        spellcheck: false,
+        'aria-label': 'Missing word',
+        size: Math.max(4, ...answers.map((a) => a.length)),
+      })
+      body.append(
+        h('div.gap-sentence', before, input, after),
+        h('span.def', word.forms[0].meanings[0]),
+      )
+      const check = () => {
+        const right = checkAnswer(input.value, answers)
+        input.disabled = true
+        input.classList.add(right ? 'right' : 'wrong')
+        const full = fillGap(word.text, answers[0])
+        body.append(
+          h(
+            'div.answer',
+            h('p.feedback', { class: right ? 'good' : 'bad' }, right ? '✓ Correct' : `✗ The answer is "${answers.join('" or "')}"`),
+            h('div.target-line', h('span.ex-nl', full), h('button.icon', { 'aria-label': 'Play audio', onclick: () => speak(full, 'nl-NL') }, '🔊')),
+          ),
+        )
+        speak(full, 'nl-NL')
+        actions.replaceChildren()
+        gradeBar(right ? 3 : 1)
+      }
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          if (!input.disabled) check()
+        }
+      })
+      actions.append(h('button.primary.wide', { onclick: () => !input.disabled && check() }, 'Check'))
+      setTimeout(() => input.focus(), 50)
       return
     }
 

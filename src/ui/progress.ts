@@ -86,6 +86,7 @@ export function renderProgress(app: App, root: HTMLElement): void {
       : h('p.big-stat', h('b', String(sayable)), sayable === 1 ? ' phrase you can say' : ' phrases and words you can say'),
     h('p.legend', h('span.c-read', `■ ${l === 'zh' ? 'reading' : 'recognising'}`), '  ', h('span.c-write', `■ ${l === 'zh' ? 'writing' : 'speaking'}`), ' (learned = past the learning steps)'),
     levels,
+    l === 'nl' ? grammarSummary(app) : '',
     h('h2', 'Settings'),
     ...(l === 'zh'
       ? [
@@ -93,7 +94,7 @@ export function renderProgress(app: App, root: HTMLElement): void {
           num('writingUpToLevel', 'Writing cards on for HSK levels up to', 0, 4),
           num('hintAfterMisses', 'Show stroke hint after this many misses', 1, 9),
         ]
-      : [num('nlNewWordsPerDay', 'New Dutch phrases a day', 0, 50)]),
+      : [num('nlNewWordsPerDay', 'New Dutch phrases a day', 0, 50), num('nlGrammarPerDay', 'New grammar exercises a day', 0, 20)]),
     h('p.meta', 'These apply to both languages:'),
     num('desiredRetention', 'Target recall (0.80 to 0.97)', 0.8, 0.97, 0.01),
     num('dayStartHour', 'New day starts at (hour)', 0, 12),
@@ -112,5 +113,22 @@ export function renderProgress(app: App, root: HTMLElement): void {
     h('div.row', h('button', { onclick: download }, 'Download backup'), h('button', { onclick: () => restore.click() }, 'Restore backup')),
     restore,
     status,
+  )
+}
+
+function grammarSummary(app: App): HTMLElement {
+  const started = app.settings.nlLessonsStarted.length
+  let learned = 0
+  let total = 0
+  for (const w of app.words) {
+    if (!w.grammar) continue
+    total++
+    const c = app.cards.get(`${w.id}:cloze`)
+    if (c?.fsrs && c.fsrs.state === 2) learned++
+  }
+  return h(
+    'div.level',
+    h('div.level-head', h('b', 'Grammar'), h('span', `${started}/${app.lessons.length} lessons started · ${learned}/${total} exercises learned`)),
+    h('div.bar', h('div', { class: 'fill read', style: `width:${total ? (100 * learned) / total : 0}%` })),
   )
 }

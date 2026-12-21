@@ -3,14 +3,16 @@ import { registerSW } from 'virtual:pwa-register'
 import { loadApp, type App } from './app'
 import { h } from './ui/dom'
 import { renderAdd } from './ui/add'
+import { renderGrammar } from './ui/grammar'
 import { renderProgress } from './ui/progress'
 import { renderStudy } from './ui/study'
 import { renderWords } from './ui/words'
 
-type Tab = 'study' | 'words' | 'add' | 'progress'
+type Tab = 'study' | 'words' | 'grammar' | 'add' | 'progress'
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'study', label: 'Study', icon: '学' },
   { id: 'words', label: 'Words', icon: '词' },
+  { id: 'grammar', label: 'Grammar', icon: '¶' },
   { id: 'add', label: 'Add', icon: '＋' },
   { id: 'progress', label: 'Progress', icon: '进' },
 ]
@@ -39,6 +41,7 @@ function show(app: App, tab: Tab) {
   main.append(view)
   if (tab === 'study') cleanup = renderStudy(app, view)
   if (tab === 'words') renderWords(app, view)
+  if (tab === 'grammar') renderGrammar(app, view)
   if (tab === 'add') renderAdd(app, view)
   if (tab === 'progress') renderProgress(app, view)
 }

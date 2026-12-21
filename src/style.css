@@ -189,3 +189,21 @@ body.in-session main { padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
 .stroke-status { margin: 0; min-height: 1.4em; font-size: 0.9rem; color: var(--muted); }
 .stroke-status.good { color: var(--t3); }
 .stroke-status.bad { color: var(--t1); }
+
+/* grammar */
+.row-lesson { display: grid; grid-template-columns: 2rem 1fr auto; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.row-lesson.next { background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; }
+.l-num { font-weight: 700; color: var(--accent); text-align: center; }
+.l-title { display: flex; flex-direction: column; font-weight: 600; }
+.l-title .def { font-weight: 400; font-size: 0.8rem; }
+.lesson-text { line-height: 1.5; }
+.lesson-text b { color: var(--accent); }
+.examples { display: grid; gap: 8px; }
+.example { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.ex-nl { font-weight: 600; }
+.gap-sentence { font-size: 1.4rem; font-weight: 600; line-height: 1.8; }
+.gap { font: inherit; font-size: 1.2rem; text-align: center; padding: 2px 6px; margin: 0 4px; border: none; border-bottom: 2px solid var(--accent); border-radius: 4px; width: auto; }
+.gap.right { border-color: var(--t3); color: var(--t3); }
+.gap.wrong { border-color: var(--t1); color: var(--t1); text-decoration: line-through; }
+.feedback.good { color: var(--t3); font-weight: 600; }
+.feedback.bad { color: var(--t1); font-weight: 600; }
