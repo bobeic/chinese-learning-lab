@@ -1,6 +1,7 @@
 import './style.css'
 import { registerSW } from 'virtual:pwa-register'
-import { loadApp, type App } from './app'
+import { loadApp, onSync, runSync, type App } from './app'
+import { joinFromLink } from './ui/sync'
 import { h } from './ui/dom'
 import { renderAdd } from './ui/add'
 import { renderGrammar } from './ui/grammar'
@@ -26,10 +27,12 @@ document.querySelector('#app')!.replaceChildren(main, nav)
 main.append(h('p.loading', 'Loading…'))
 
 let cleanup: () => void = () => {}
+let current: Tab = 'study'
 
 function show(app: App, tab: Tab) {
   cleanup()
   cleanup = () => {}
+  current = tab
   location.hash = tab
   nav.replaceChildren(
     ...TABS.map((t) =>
@@ -50,5 +53,18 @@ loadApp()
   .then((app) => {
     const initial = location.hash.slice(1) as Tab
     show(app, TABS.some((t) => t.id === initial) ? initial : 'study')
+    startSyncing(app)
   })
   .catch((err) => main.replaceChildren(h('p.error', `Couldn't start: ${err}`)))
+
+/** Sync when the app opens, when you come back to it, and when you leave it. */
+function startSyncing(app: App) {
+  onSync((changed) => {
+    // Redraw with what arrived, but never in the middle of a study session.
+    const studying = current === 'study' && !main.querySelector('.mode')
+    if (changed && !studying && current !== 'progress') show(app, current)
+  })
+  void joinFromLink(app).then(() => runSync(app))
+  document.addEventListener('visibilitychange', () => void runSync(app))
+  window.addEventListener('online', () => void runSync(app))
+}

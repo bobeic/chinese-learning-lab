@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, type Card, type ReviewLog, type Settings, type Word }
 
 /**
  * Everything is stored on the device (IndexedDB), so the app is fast and works
- * with no signal. Sync to Supabase will be added on top of the `reviews` store.
+ * with no signal. Sync (lib/sync.ts) copies the `reviews` log between devices.
  */
 interface LabDB extends DBSchema {
   cards: { key: string; value: Card; indexes: { byWord: string } }
@@ -38,6 +38,10 @@ export async function getSettings(db: DB): Promise<Settings> {
 
 export const saveSettings = (db: DB, s: Settings) => db.put('kv', s, 'settings')
 
+/** When the settings were last changed by hand (not counting the language switch). Sync keeps the newest. */
+export const getSettingsAt = async (db: DB) => ((await db.get('kv', 'settingsAt')) as string | undefined) ?? '1970-01-01T00:00:00.000Z'
+export const setSettingsAt = (db: DB, at: string) => db.put('kv', at, 'settingsAt')
+
 /** A random id for this device, stored once. Lets sync tell devices apart. */
 export async function getDeviceId(db: DB): Promise<string> {
   let id = (await db.get('kv', 'deviceId')) as string | undefined
@@ -62,8 +66,22 @@ export async function saveAnswer(db: DB, card: Card, log: ReviewLog): Promise<vo
 
 /** Undo: put the card back as it was and drop the log entry. */
 export async function undoAnswer(db: DB, previous: Card, logId: string): Promise<void> {
-  const tx = db.transaction(['cards', 'reviews'], 'readwrite')
-  await Promise.all([tx.objectStore('cards').put(previous), tx.objectStore('reviews').delete(logId), tx.done])
+  const tx = db.transaction(['cards', 'reviews', 'kv'], 'readwrite')
+  const kv = tx.objectStore('kv')
+  // Remember it, so sync can tell your other devices the answer was taken back.
+  const undone = ((await kv.get('undone')) as Undone[] | undefined) ?? []
+  await Promise.all([
+    tx.objectStore('cards').put(previous),
+    tx.objectStore('reviews').delete(logId),
+    kv.put([...undone, { id: logId, cardId: previous.id }].slice(-500), 'undone'),
+    tx.done,
+  ])
+}
+
+/** An answer that was undone, waiting to be sent to the sync server. */
+export interface Undone {
+  id: string
+  cardId: string
 }
 
 export function reviewsSince(db: DB, since: Date): Promise<ReviewLog[]> {

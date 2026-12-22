@@ -24,9 +24,11 @@ PWA for iPhone + laptop, FSRS scheduling, one language shown at a time (switch a
 ## Layout
 
 ```
-src/lib/     DOM-free logic (unit tested): srs.ts (queue + FSRS), data.ts, db.ts, stats.ts, pinyin.ts
+src/lib/     DOM-free logic (unit tested): srs.ts (queue + FSRS), data.ts, db.ts, stats.ts, pinyin.ts, sync.ts
 src/ui/      screens: study.ts, words.ts, grammar.ts, add.ts, progress.ts; lang.ts (switch, labels, audio)
-src/app.ts   shared state, loading, settings, per-language queues
+src/app.ts   shared state, loading, settings, per-language queues, runSync/syncSoon
+src/config.ts  Supabase URL + publishable key (public)
+supabase/    setup.sql: tables + lab_push/lab_pull functions (run once in the SQL Editor)
 content/     nl.txt: the Dutch deck, hand-edited ("Dutch | English | tip" under "# Unit N: Title")
              nl-grammar.txt: grammar lessons + fill-the-gap exercises (ids nl:g<lesson>.<n>)
 scripts/     build-data.ts (HSK lists -> public/data), build-nl.ts (nl.txt -> nl.json, nl-grammar.txt -> nl-grammar.json), copy-strokes.ts
@@ -44,9 +46,12 @@ public/data  hsk.json, dict.json (Chinese quick add), nl.json; committed
   and any word switched on by hand (`manual` flag). Dutch speaking cards are always on by default.
 - Dutch word ids are prefixed `nl:`; Chinese ids are the characters. Words without `lang` are Chinese.
 - The IndexedDB name stays `chinese-learning-lab` so existing progress is kept.
+- Sync (`src/lib/sync.ts`): devices share a private sync code. Answers are a union (server ignores
+  duplicates); cards touched by remote answers are rebuilt by replaying their logs (`replayCard`).
+  Undo sends a tombstone. Settings (minus `language`), own words and hand switches: newest wins.
+  Tables have RLS on with no policies; the app only calls the two security-definer functions.
 
 ## Next up
 
-1. Sync between devices via Supabase (append-only review log + device id).
-2. Daily summary row to the Notion study log (needs a small server function; not from the browser).
-3. Speaking practice, sentence cards, leech list.
+1. Daily summary row to the Notion study log (needs a small server function; not from the browser).
+2. Speaking practice, sentence cards, leech list.

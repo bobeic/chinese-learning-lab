@@ -23,6 +23,8 @@ each language has its own words, schedule and daily limit.
 - FSRS scheduling (the algorithm modern Anki uses), via [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs).
 - Study modes: both card types, recognising only, or writing/speaking only.
 - Works offline once installed to the home screen.
+- **Sync** between phone and laptop (Progress → Sync): link devices with a private sync code. Every
+  answer is copied to the other device and merged, so nothing studied on either one is lost.
 
 Live app: https://bobeic.github.io/language-learning-lab/ (Safari → Share → Add to Home Screen).
 
@@ -46,6 +48,13 @@ npm run data:nl    # rebuild nl.json + nl-grammar.json from content/ (also runs 
 `content/nl-grammar.txt` holds the grammar lessons: `## Lesson N: Title`, `after: <unit>`,
 `> explanation` paragraphs (`**bold**` works), `eg: Dutch | English` examples and
 `ex: Ik ___ moe. (zijn) | ben | I am tired.` exercises (several answers: `ben/is`).
+
+## Sync setup (once)
+
+1. In Supabase: SQL Editor → New query → paste `supabase/setup.sql` → Run.
+2. Put the Project URL and the **publishable** (or legacy anon) key in `src/config.ts`. Both are public
+   by design; never use the secret / service_role key.
+3. In the app: Progress → Sync → "Turn on sync" on one device, then type the code (or open the link) on the other.
 
 ## Data and credits
 

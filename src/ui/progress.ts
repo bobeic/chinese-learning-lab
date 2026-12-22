@@ -7,6 +7,7 @@ import { speak, voicesFor } from '../lib/audio'
 import { LANGUAGES } from '../lib/types'
 import { langSwitch, levelName } from './lang'
 import { renderToday } from './today'
+import { renderSyncSection } from './sync'
 
 /** Progress by HSK level or Dutch unit, settings, and backup. */
 export function renderProgress(app: App, root: HTMLElement): void {
@@ -76,13 +77,18 @@ export function renderProgress(app: App, root: HTMLElement): void {
     status.textContent = p ? 'Storage: kept safe on this device.' : 'Storage: the browser may clear it if unused for weeks. Add the app to your home screen and keep a backup.'
   })
 
+  const syncBox = h('div.sync')
+  renderSyncSection(app, syncBox, () => {
+    if (syncBox.isConnected) renderProgress(app, root)
+  })
+
   const sayable = rows.reduce((n, r) => n + r.produceLearned, 0)
   root.replaceChildren(
     langSwitch(app, () => renderProgress(app, root)),
     h('h1', 'Progress'),
     h(
       'div.jump',
-      ...(['Settings', 'Audio', 'Backup'] as const).map((name) =>
+      ...(['Sync', 'Settings', 'Audio', 'Backup'] as const).map((name) =>
         h('button.small', { onclick: () => root.querySelector(`#sec-${name.toLowerCase()}`)?.scrollIntoView({ behavior: 'smooth' }) }, `${name} ↓`),
       ),
     ),
@@ -93,6 +99,8 @@ export function renderProgress(app: App, root: HTMLElement): void {
     h('p.legend', h('span.c-read', `■ ${l === 'zh' ? 'reading' : 'recognising'}`), '  ', h('span.c-write', `■ ${l === 'zh' ? 'writing' : 'speaking'}`), ' (learned = past the learning steps)'),
     levels,
     l === 'nl' ? grammarSummary(app) : '',
+    h('h2', { id: 'sec-sync' }, 'Sync'),
+    syncBox,
     h('h2', { id: 'sec-settings' }, 'Settings'),
     ...(l === 'zh'
       ? [
@@ -115,7 +123,7 @@ export function renderProgress(app: App, root: HTMLElement): void {
       )
     }),
     h('h2', { id: 'sec-backup' }, 'Backup'),
-    h('p.meta', 'Everything is saved on this device. Sync between phone and laptop is coming next; until then, a backup file is your safety net.'),
+    h('p.meta', 'Everything is saved on this device (and copied to your other devices if sync is on). A backup file is an extra safety net.'),
     h('div.row', h('button', { onclick: download }, 'Download backup'), h('button', { onclick: () => restore.click() }, 'Restore backup')),
     restore,
     status,

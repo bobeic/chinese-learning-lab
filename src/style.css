@@ -211,3 +211,8 @@ body.in-session main { padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
 /* Progress: jump buttons to the sections at the bottom */
 .jump { display: flex; gap: 8px; flex-wrap: wrap; margin: -4px 0 12px; }
 h2[id^='sec-'] { scroll-margin-top: 16px; }
+
+/* Sync */
+.sync .sync-code { font: 600 1.15rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; margin: 8px 0; user-select: all; }
+.sync .row { margin: 8px 0; }
+.code-input { flex: 1; min-width: 0; font: 1rem ui-monospace, SFMono-Regular, Menlo, monospace; }
