@@ -1,5 +1,7 @@
-import { getDeviceId, getSettings, openLabDB, putCards, saveSettings, type DB } from './lib/db'
+import { getDeviceId, getSettings, openLabDB, putCards, saveSettings, setSettingsAt, type DB } from './lib/db'
 import type { Lesson, Unit } from './lib/data'
+import { getSyncState, supabaseTransport, syncOnce, type SyncResult } from './lib/sync'
+import { SYNC_SERVER } from './config'
 import { buildQueue, makeScheduler, newPerDay, reconcileCards, type Scheduler, type StudyMode } from './lib/srs'
 import { isGrammar, langOf, type Card, type Language, type Settings, type Word } from './lib/types'
 
@@ -102,8 +104,12 @@ export async function reconcile(app: App): Promise<void> {
 
 export async function updateSettings(app: App, s: Settings): Promise<void> {
   const retentionChanged = s.desiredRetention !== app.settings.desiredRetention
+  const { language: _a, ...before } = app.settings
+  const { language: _b, ...after } = s
   app.settings = s
   await saveSettings(app.db, s)
+  // The language switch is per device; anything else is a real settings change to sync.
+  if (JSON.stringify(before) !== JSON.stringify(after)) await setSettingsAt(app.db, new Date().toISOString())
   if (retentionChanged) app.scheduler = await makeScheduler(s)
   await reconcile(app)
 }
@@ -119,7 +125,83 @@ export async function addCustomWord(app: App, word: Word, produce: boolean): Pro
 }
 
 export async function setCardEnabled(app: App, card: Card, enabled: boolean): Promise<void> {
-  const c = { ...card, enabled, manual: true }
+  const c = { ...card, enabled, manual: true, manualAt: new Date().toISOString() }
   app.cards.set(c.id, c)
   await putCards(app.db, [c])
+}
+
+// ---------------------------------------------------------------- sync
+
+export type SyncStatus = { state: 'off' | 'syncing' | 'ok' | 'error'; message?: string; at?: string }
+let syncing: Promise<SyncResult | null> | null = null
+let queued: Promise<SyncResult | null> | null = null
+let syncTimer: ReturnType<typeof setTimeout> | undefined
+export const syncStatus: SyncStatus = { state: 'off' }
+const syncWatchers = new Set<(changed: boolean) => void>()
+
+/** Get told when a sync finishes (`changed` = something arrived from another device). */
+export function onSync(fn: (changed: boolean) => void): () => void {
+  syncWatchers.add(fn)
+  return () => syncWatchers.delete(fn)
+}
+
+/** Sync now (or join the sync already running). Never throws: errors go in syncStatus. */
+export function runSync(app: App): Promise<SyncResult | null> {
+  if (!SYNC_SERVER) return Promise.resolve(null)
+  // Already syncing: run again once it's done, so nothing changed since it started is missed.
+  if (syncing) {
+    queued ??= syncing.then(() => {
+      queued = null
+      return runSync(app)
+    })
+    return queued
+  }
+  clearTimeout(syncTimer)
+  syncing = (async () => {
+    try {
+      if (!(await getSyncState(app.db))) {
+        syncStatus.state = 'off'
+        return null
+      }
+      syncStatus.state = 'syncing'
+      const r = await syncOnce(app.db, app.scheduler, supabaseTransport(SYNC_SERVER!))
+      if (r) await applySync(app, r)
+      Object.assign(syncStatus, { state: 'ok', message: undefined, at: new Date().toISOString() })
+      const changed = !!r && (r.changedCards.length > 0 || r.wordsChanged || r.settings !== null)
+      for (const fn of syncWatchers) fn(changed)
+      return r
+    } catch (err) {
+      Object.assign(syncStatus, { state: 'error', message: navigator.onLine === false ? 'Offline: will sync when you are back online.' : String(err) })
+      for (const fn of syncWatchers) fn(false)
+      return null
+    } finally {
+      syncing = null
+    }
+  })()
+  return syncing
+}
+
+/** Sync a little later (after an answer), so a burst of answers goes up in one go. */
+export function syncSoon(app: App, ms = 15_000): void {
+  if (!SYNC_SERVER) return
+  clearTimeout(syncTimer)
+  syncTimer = setTimeout(() => void runSync(app), ms)
+}
+
+/** Bring the in-memory app up to date with what sync wrote to the database. */
+async function applySync(app: App, r: SyncResult): Promise<void> {
+  for (const id of r.changedCards) {
+    const c = await app.db.get('cards', id)
+    if (c) app.cards.set(id, c)
+  }
+  if (r.settings) {
+    const retentionChanged = r.settings.desiredRetention !== app.settings.desiredRetention
+    app.settings = r.settings
+    if (retentionChanged) app.scheduler = await makeScheduler(r.settings)
+  }
+  if (r.wordsChanged) {
+    const custom = (await app.db.getAll('customWords')).map(upgradeWord)
+    setWords(app, app.words.filter((x) => !x.custom), custom)
+  }
+  if (r.settings || r.wordsChanged) await reconcile(app)
 }

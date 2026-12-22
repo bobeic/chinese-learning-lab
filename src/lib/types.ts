@@ -64,6 +64,8 @@ export interface Card {
   enabled: boolean
   /** True once you switched this card on or off yourself; settings then leave it alone. */
   manual?: boolean
+  /** When you last switched it by hand (ISO). Sync keeps the newest switch. */
+  manualAt?: string
 }
 
 /**

@@ -1,4 +1,4 @@
-import { lang, queueFor, type App } from '../app'
+import { lang, queueFor, syncSoon, type App } from '../app'
 import { checkAnswer, fillGap, hanziOf } from '../lib/data'
 import { speak } from '../lib/audio'
 import { saveAnswer, undoAnswer } from '../lib/db'
@@ -183,7 +183,7 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
       })
       undo = { previous: card, log: res.log, queue: [...queue] }
       app.cards.set(res.card.id, res.card)
-      void saveAnswer(app.db, res.card, res.log)
+      void saveAnswer(app.db, res.card, res.log).then(() => syncSoon(app))
       waiting = waiting.filter((c) => c.id !== card.id)
       if (shouldRequeue(res.card, now)) waiting.push(res.card)
       next()
@@ -393,7 +393,7 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
     undo = null
     teardown()
     app.cards.set(u.previous.id, u.previous)
-    void undoAnswer(app.db, u.previous, u.log.id)
+    void undoAnswer(app.db, u.previous, u.log.id).then(() => syncSoon(app))
     waiting = waiting.filter((c) => c.id !== u.previous.id)
     queue = [u.previous, ...u.queue.filter((c) => c.id !== u.previous.id)]
     next()
