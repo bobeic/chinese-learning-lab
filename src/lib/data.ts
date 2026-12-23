@@ -10,6 +10,8 @@ export interface SourceEntry {
 
 const MAX_FORMS = 3
 const MAX_MEANINGS = 3
+/** Rarer readings show fewer meanings: they're a footnote. */
+const MAX_OTHER_MEANINGS = 2
 
 /** HSK 3.0 (2025 revision) level, from tags like "newest-2". Null if not in levels 1-7. */
 export function hskLevel(tags: string[]): number | null {
@@ -21,13 +23,94 @@ export function hskLevel(tags: string[]): number | null {
 }
 
 /**
+ * Dictionary lines that teach nothing on a flashcard ("old variant of 和", "see 夫",
+ * "surname He") and, worse, can show the very character you're meant to write.
+ */
+const NOISE = /^(?:\(?(?:old|archaic|ancient|unofficial|erroneous|non-standard|literary)\)? )*(?:variant of|see\b|see also\b|used in\b|surname\b|abbr\. for\b|Taiwan pr\.|erhua variant of)/i
+/** Old, literary, regional or rude senses: real, but not what a learner needs on a card. */
+const RARE = /radical in Chinese characters|^penis$|^(?:\((?:archaic|literary|classical|old|Tw|dialect|onom\.)\)|euphemistic|\(bound form\) the )|\((?:archaic|literary|classical)\)$/i
+
+/** Drops noise lines and strips pronunciation notes like "(Taiwan pr. [hàn])". */
+export function cleanMeanings(meanings: string[]): string[] {
+  const out: string[] = []
+  for (const m of meanings) {
+    if (NOISE.test(m.trim()) || RARE.test(m.trim())) continue
+    const clean = m
+      .replace(/\s*\(?(?:Taiwan|colloquial) pr\. \[[^\]]*\]\)?/g, '')
+      .replace(/\s*\(also pr\. \[[^\]]*\]\)/g, '')
+      .trim()
+    if (clean && !out.includes(clean)) out.push(clean)
+  }
+  return out
+}
+
+/**
+ * The reading to show first, where counting words gets it wrong: grammar words
+ * (了 le, 都 dōu) are hardly ever part of other words, and for some two-character
+ * words the dictionary lists a rare literal sense first (东西 "east and west").
+ * Checked by hand for HSK levels 1-4.
+ */
+const MAIN_READING: Record<string, string> = {
+  了: 'le', 都: 'dōu', 还: 'hái', 给: 'gěi', 吧: 'ba', 吗: 'ma', 几: 'jǐ', 哪: 'nǎ', 着: 'zhe',
+  比: 'bǐ', 教: 'jiāo', 累: 'lèi', 为: 'wèi', 中: 'zhōng', 更: 'gèng', 干: 'gàn', 差: 'chà',
+  脏: 'zāng', 鸟: 'niǎo', 将: 'jiāng', 当: 'dāng', 弹: 'tán', 趟: 'tàng', 得: 'de', 子: 'zǐ', 的: 'de',
+  东西: 'dōng xi', 多少: 'duō shao', 告诉: 'gào su', 妻子: 'qī zi', 故事: 'gù shi', 地方: 'dì fang',
+  起来: 'qǐ lai', 生意: 'shēng yi', 说法: 'shuō fa', 好处: 'hǎo chu', 孙子: 'sūn zi', 大夫: 'dài fu',
+  结果: 'jié guǒ', 重点: 'zhòng diǎn', 女人: 'nǚ rén', 出来: 'chū lái', 过去: 'guò qù', 便宜: 'pián yi',
+}
+
+/** Main-reading meanings where the dictionary's first lines are the wrong ones for a learner. */
+const MAIN_MEANINGS: Record<string, string[]> = {
+  当: ['to be; to act as', 'when; during', 'should; ought to'],
+  干: ['to do; to work', 'capable'],
+  里: ['inside; in', 'interior', 'li (half a kilometre)'],
+  把: ['(puts the object before the verb: 把 + noun + verb)', 'to hold; to grasp', 'classifier for things with handles'],
+}
+
+const syllableKey = (s: string) => s.normalize('NFC').toLowerCase()
+
+/**
+ * For characters with several readings: how often each reading is used inside other
+ * words ("行" is xíng in 不行, 行李 and háng in 银行). Counting common words this way
+ * tells us which reading to show first. Map key: `${char}|${syllable}`.
+ */
+export function readingUse(source: SourceEntry[]): Map<string, { count: number; example?: { text: string; pinyin: string; freq: number } }> {
+  const use = new Map<string, { count: number; example?: { text: string; pinyin: string; freq: number } }>()
+  for (const e of source) {
+    const chars = [...e.simplified]
+    if (chars.length < 2) continue
+    const level = hskLevel(e.level)
+    const freq = e.frequency ?? 1e6
+    // Common, listed words count most.
+    const weight = level !== null ? 3 : freq < 20_000 ? 1 : 0
+    if (!weight) continue
+    const pinyin = e.forms[0]?.transcriptions.pinyin ?? ''
+    const syl = pinyin.split(/\s+/)
+    if (syl.length !== chars.length) continue
+    chars.forEach((c, i) => {
+      const key = `${c}|${syllableKey(syl[i])}`
+      const u = use.get(key) ?? { count: 0 }
+      u.count += weight
+      if (!u.example || freq < u.example.freq) u.example = { text: e.simplified, pinyin, freq }
+      use.set(key, u)
+    })
+  }
+  return use
+}
+
+/**
  * Turns source entries into compact Word records, sorted by level then frequency
  * (most common first), which is the order new words are introduced.
+ *
+ * Each reading (pinyin) becomes one form. Dictionary noise is dropped, readings
+ * spelled the same are merged, the most used reading goes first, and each rarer
+ * reading gets an example word so you can see where it's used (会 kuài: 会计).
  */
 export function toWords(
   source: SourceEntry[],
   opts: { maxLevel: number; includeUnlevelled?: boolean },
 ): Word[] {
+  const use = readingUse(source)
   const seen = new Set<string>()
   const words: Word[] = []
   for (const e of source) {
@@ -35,17 +118,51 @@ export function toWords(
     if (level === null ? !opts.includeUnlevelled : level > opts.maxLevel) continue
     if (seen.has(e.simplified)) continue
     seen.add(e.simplified)
-    const forms: WordForm[] = []
+    // Merge forms with the same pinyin (the source splits them by traditional spelling).
+    const merged: { pinyin: string; meanings: string[] }[] = []
     for (const f of e.forms) {
       const pinyin = f.transcriptions.pinyin
-      if (forms.some((x) => x.pinyin === pinyin)) continue
-      forms.push({ pinyin, meanings: f.meanings.slice(0, MAX_MEANINGS) })
-      if (forms.length === MAX_FORMS) break
+      const meanings = cleanMeanings(f.meanings)
+      if (!meanings.length) continue
+      const same = merged.find((x) => x.pinyin === pinyin)
+      if (same) same.meanings = cleanMeanings([...same.meanings, ...meanings])
+      else merged.push({ pinyin, meanings })
     }
-    if (!forms.length) continue
+    if (!merged.length) {
+      // Nothing left after cleaning: keep the first form as it was.
+      const f = e.forms[0]
+      if (!f) continue
+      merged.push({ pinyin: f.transcriptions.pinyin, meanings: f.meanings })
+    }
+    // Names (capitalised pinyin: 美 Měi "the Americas", 大学 Dà xué "the Great Learning")
+    // go when the word has an ordinary reading too.
+    const isName = (p: string) => p !== p.toLowerCase()
+    const ordinary = merged.filter((f) => !isName(f.pinyin))
+    const candidates = ordinary.length ? ordinary : merged
+    const single = [...e.simplified].length === 1
+    const main = MAIN_READING[e.simplified]
+    const score = (pinyin: string) =>
+      pinyin === main ? Infinity : single ? (use.get(`${e.simplified}|${syllableKey(pinyin)}`)?.count ?? 0) : 0
+    // Most used reading first; the source order breaks ties (it's usually sensible).
+    const ranked = candidates.map((f, i) => ({ f, i, s: score(f.pinyin) })).sort((a, b) => b.s - a.s || a.i - b.i)
+    const forms: WordForm[] = ranked.slice(0, MAX_FORMS).map(({ f }, i) => {
+      const meanings = (i === 0 && MAIN_MEANINGS[e.simplified]) || f.meanings.slice(0, i === 0 ? MAX_MEANINGS : MAX_OTHER_MEANINGS)
+      const form: WordForm = { pinyin: f.pinyin, meanings }
+      if (i > 0 && single) {
+        const ex = use.get(`${e.simplified}|${syllableKey(f.pinyin)}`)?.example
+        if (ex) form.example = { text: ex.text, pinyin: ex.pinyin }
+      }
+      return form
+    })
     words.push({ id: e.simplified, text: e.simplified, lang: 'zh', forms, level, freq: e.frequency ?? 1e6 })
   }
   return words.sort((a, b) => (a.level ?? 99) - (b.level ?? 99) || a.freq - b.freq)
+}
+
+/** The meanings with the word's own characters blanked out, for prompts where you write them. */
+export function hideChars(meaning: string, text: string): string {
+  const chars = new Set(hanziOf(text))
+  return [...meaning].map((c) => (chars.has(c) ? '～' : c)).join('')
 }
 
 export interface Unit {

@@ -3,7 +3,7 @@ import { hanziOf } from '../lib/data'
 import { plainPinyin } from '../lib/pinyin'
 import { formatInterval } from '../lib/srs'
 import { langOf, PRODUCE_KIND, type Card, type Word } from '../lib/types'
-import { h, pinyinEl } from './dom'
+import { h, pinyinEl, readingsEl } from './dom'
 import { langSwitch, levelName, sayWord } from './lang'
 import { gridSvg, makeWriter } from './strokes'
 
@@ -104,7 +104,7 @@ export function openWord(app: App, w: Word, onChange: () => void): void {
   const dialog = h(
     'dialog.sheet',
     h('div.sheet-head', h(l === 'zh' ? 'span.hanzi.small' : 'span.phrase.small', w.text), h('button.icon', { onclick: () => sayWord(w) }, '🔊')),
-    ...w.forms.map((f) => h('div.form', pinyinEl(f.pinyin), h('span.def', f.meanings.join('; ')))),
+    readingsEl(w.forms),
     w.tip ? h('p.tip', '💡 ', w.tip) : '',
     h('p.meta', levelName(app, l, w.level), l === 'zh' ? ' · tap a character to see its strokes' : ''),
     l === 'zh' ? strokes : '',
