@@ -1,5 +1,5 @@
 import { lang, queueFor, syncSoon, type App } from '../app'
-import { checkAnswer, fillGap, hanziOf } from '../lib/data'
+import { checkAnswer, fillGap, hanziOf, hideChars } from '../lib/data'
 import { speak } from '../lib/audio'
 import { saveAnswer, undoAnswer } from '../lib/db'
 import {
@@ -13,7 +13,7 @@ import {
   type StudyMode,
 } from '../lib/srs'
 import type { Card, Language, ReviewLog, Word } from '../lib/types'
-import { h, pinyinEl } from './dom'
+import { h, pinyinEl, readingsEl } from './dom'
 import { langSwitch, levelName, sayWord } from './lang'
 import { gridSvg, makeWriter } from './strokes'
 import { renderToday } from './today'
@@ -166,11 +166,7 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
     const actions = h('div.actions')
     root.replaceChildren(head, h('div.card', { class: `${card.kind} lang-${l}` }, meta, body), actions)
 
-    const meaning = () =>
-      h(
-        'div.meanings',
-        ...word.forms.map((f) => h('div.form', pinyinEl(f.pinyin), h('span.def', f.meanings.join('; ')))),
-      )
+    const meaning = () => readingsEl(word.forms)
     const sayBtn = () => h('button.icon', { 'aria-label': 'Play audio', onclick: () => sayWord(word) }, '🔊')
     const tip = () => (word.tip ? h('p.tip', '💡 ', word.tip) : '')
 
@@ -301,7 +297,8 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
     const prompt = h(
       'div.prompt',
       h('div.prompt-line', pinyinEl(first.pinyin), sayBtn()),
-      h('span.def', first.meanings.slice(0, 2).join('; ')),
+      // Hide the character itself if the dictionary meaning mentions it.
+      h('span.def', hideChars(first.meanings.slice(0, 2).join('; '), word.text)),
     )
     body.append(prompt)
     sayWord(word)

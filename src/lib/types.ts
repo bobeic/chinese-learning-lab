@@ -14,6 +14,8 @@ export interface WordForm {
   /** Chinese only. */
   pinyin?: string
   meanings: string[]
+  /** Chinese, rarer readings only: a common word that uses this reading (会 kuài: 会计 kuàijì). */
+  example?: { text: string; pinyin: string }
 }
 
 export interface Word {

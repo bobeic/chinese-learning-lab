@@ -216,3 +216,12 @@ h2[id^='sec-'] { scroll-margin-top: 16px; }
 .sync .sync-code { font: 600 1.15rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; margin: 8px 0; user-select: all; }
 .sync .row { margin: 8px 0; }
 .code-input { flex: 1; min-width: 0; font: 1rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+/* Rarer readings of a character: a smaller footnote under the main one */
+.form.other { display: block; font-size: 0.85rem; padding-top: 6px; border-top: 1px dashed var(--line, #e5ded3); }
+.form.other .pinyin { font-size: 0.95rem; margin-right: 6px; }
+.form.other .also { color: var(--muted); }
+.form.other .def { display: inline; }
+.form.other .ex-word { color: var(--muted); white-space: nowrap; }
+.form.other .ex-word .pinyin { font-size: 0.85rem; margin-right: 0; }
+.ex-hanzi { color: var(--ink, inherit); font-size: 1rem; }
