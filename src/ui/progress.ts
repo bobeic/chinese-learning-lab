@@ -127,6 +127,7 @@ export function renderProgress(app: App, root: HTMLElement): void {
     h('div.row', h('button', { onclick: download }, 'Download backup'), h('button', { onclick: () => restore.click() }, 'Restore backup')),
     restore,
     status,
+    h('p.meta.version', `App version: ${new Date(__BUILD_TIME__).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`),
   )
 }
 

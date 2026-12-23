@@ -18,7 +18,20 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'progress', label: 'Progress', icon: '进' },
 ]
 
-registerSW({ immediate: true })
+// New versions install in the background and the page reloads into them.
+// Besides each start, look for one when you come back to the app and every hour,
+// but never in the middle of a study session (the reload would cut it short).
+registerSW({
+  immediate: true,
+  onRegisteredSW(_url, reg) {
+    if (!reg) return
+    const check = () => {
+      if (!document.body.classList.contains('in-session') && navigator.onLine !== false) void reg.update()
+    }
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check())
+    setInterval(check, 60 * 60 * 1000)
+  },
+})
 void navigator.storage?.persist?.()
 
 const main = h('main')

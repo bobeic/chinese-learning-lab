@@ -8,6 +8,8 @@ const base = process.env.BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '
 
 export default defineConfig({
   base,
+  // Shown on the Progress tab, so you can tell which version you have.
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
