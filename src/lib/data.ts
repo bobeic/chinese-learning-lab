@@ -28,7 +28,7 @@ export function hskLevel(tags: string[]): number | null {
  */
 const NOISE = /^(?:\(?(?:old|archaic|ancient|unofficial|erroneous|non-standard|literary)\)? )*(?:variant of|see\b|see also\b|used in\b|surname\b|abbr\. for\b|Taiwan pr\.|erhua variant of)/i
 /** Old, literary, regional or rude senses: real, but not what a learner needs on a card. */
-const RARE = /radical in Chinese characters|^penis$|^(?:\((?:archaic|literary|classical|old|Tw|dialect|onom\.)\)|euphemistic|\(bound form\) the )|\((?:archaic|literary|classical)\)$/i
+const RARE = /radical in Chinese characters|^penis$|\(Note:|^\(slang\)|^\(Tw\)|^(?:\((?:archaic|literary|classical|old|Tw|dialect|onom\.)\)|euphemistic|\(bound form\) the )|\((?:archaic|literary|classical)\)$/i
 
 /** Drops noise lines and strips pronunciation notes like "(Taiwan pr. [hàn])". */
 export function cleanMeanings(meanings: string[]): string[] {
@@ -36,6 +36,8 @@ export function cleanMeanings(meanings: string[]): string[] {
   for (const m of meanings) {
     if (NOISE.test(m.trim()) || RARE.test(m.trim())) continue
     const clean = m
+      // Grammar labels a learner doesn't need on a card: "(bound form) shop" -> "shop".
+      .replace(/^(?:\((?:bound form|coll\.|adverb|pronoun|specifier|informal)\)\s*)+/i, '')
       .replace(/\s*\(?(?:Taiwan|colloquial) pr\. \[[^\]]*\]\)?/g, '')
       .replace(/\s*\(also pr\. \[[^\]]*\]\)/g, '')
       .trim()
@@ -61,6 +63,35 @@ const MAIN_READING: Record<string, string> = {
 
 /** Main-reading meanings where the dictionary's first lines are the wrong ones for a learner. */
 const MAIN_MEANINGS: Record<string, string[]> = {
+  // Grammar words: the dictionary describes them; these say what they do.
+  的: ["of; 's (possessive)", 'links a describing word to a noun'],
+  了: ['(completed action)', '(change of situation: now, already)'],
+  着: ['-ing (ongoing action or state)'],
+  得: ['links a verb to how well/how much (跑得很快)', 'to get; must (other readings)'],
+  吗: ['(yes/no question)'],
+  呢: ['and ...? what about ...?', '(ongoing action, softens a question)'],
+  吧: ["(suggestion: let's ...)", '(checking: ..., right?)'],
+  们: ['(plural for people: 我们, 你们)'],
+  很: ['very; quite'],
+  也: ['also; too', 'either (in negatives)'],
+  就: ['then; right away', 'just; only; exactly'],
+  个: ['(general measure word: 一个人)', 'individual'],
+  些: ['some; a few'],
+  第: ['(ordinal prefix: 第一 first, 第二 second)'],
+  你: ['you'],
+  他: ['he; him'],
+  在: ['at; in; on (a place)', '(doing something right now)'],
+  不: ['not; no'],
+  有: ['to have', 'there is; there are'],
+  这: ['this; these'],
+  那: ['that; those', 'then; in that case'],
+  上: ['up; on; above', 'last (上个月 last month); to go up'],
+  来: ['to come'],
+  老: ['old', 'always; very (老是 always)'],
+  才: ['only then; not until', 'only (just)'],
+  可: ['but; however', 'can; may'],
+  比: ['than (comparisons: 我比他高)', 'to compare'],
+  别: ["don't (别走 don't go)", 'other; another'],
   当: ['to be; to act as', 'when; during', 'should; ought to'],
   干: ['to do; to work', 'capable'],
   里: ['inside; in', 'interior', 'li (half a kilometre)'],

@@ -90,6 +90,11 @@ describe('readings', () => {
     // Those that do mention themselves are blanked by hideChars on the card.
     for (const w of leaks) expect(hideChars(w.forms[0].meanings.slice(0, 2).join('; '), w.text)).not.toMatch(new RegExp(`[${w.text}]`))
     expect(hsk.find((w) => w.text === '和')!.forms[0].meanings[0]).toContain('and')
+    // No card leads with a surname, a "variant of" line or slang.
+    const bad = hsk.filter((w) => /surname|variant of|\(slang\)|radical/i.test(w.forms[0].meanings[0]))
+    expect(bad.map((w) => w.text)).toEqual([])
+    expect(hsk.find((w) => w.text === '也')!.forms[0].meanings[0]).toBe('also; too')
+    expect(hsk.find((w) => w.text === '都')!.forms[0]).toMatchObject({ pinyin: 'dōu' })
   })
 })
 
