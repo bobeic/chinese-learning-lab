@@ -1,6 +1,6 @@
 import { lang, queueFor, syncSoon, type App } from '../app'
 import { checkAnswer, fillGap, hanziOf, hideChars } from '../lib/data'
-import { speak } from '../lib/audio'
+import { autoSpeak, speak } from '../lib/audio'
 import { saveAnswer, undoAnswer } from '../lib/db'
 import {
   answer,
@@ -14,7 +14,7 @@ import {
 } from '../lib/srs'
 import type { Card, Language, ReviewLog, Word } from '../lib/types'
 import { h, pinyinEl, readingsEl } from './dom'
-import { langSwitch, levelName, sayWord } from './lang'
+import { autoSayWord, langSwitch, levelName, muteButton, sayWord } from './lang'
 import { gridSvg, makeWriter } from './strokes'
 import { renderToday } from './today'
 
@@ -148,7 +148,7 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
       'div.session-head',
       h('button.link', { onclick: () => { teardown(); setKeys(null); document.body.classList.remove('in-session'); onExit() } }, '← Stop'),
       h('span.remaining', `${remaining} left`),
-      h('button.link', { disabled: !undo, onclick: doUndo }, 'Undo'),
+      h('div.head-right', muteButton(), h('button.link', { disabled: !undo, onclick: doUndo }, 'Undo')),
     )
     const l = lang(app)
     const meta = h(
@@ -224,11 +224,11 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
       body.append(h('div.target', textWithAudio(word, l === 'nl' ? sayBtn() : '')))
       // Chinese: reading practice, so the sound is part of the answer.
       // Dutch: hearing it is the point, so play it straight away.
-      if (l === 'nl') sayWord(word)
+      if (l === 'nl') autoSayWord(word)
       showAnswerButton(() => {
         actions.replaceChildren()
         body.append(h('div.answer', meaning(), tip(), l === 'zh' ? sayBtn() : ''))
-        if (l === 'zh') sayWord(word)
+        if (l === 'zh') autoSayWord(word)
         gradeBar()
       })
       return
@@ -262,7 +262,7 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
             h('div.target-line', h('span.ex-nl', full), h('button.icon', { 'aria-label': 'Play audio', onclick: () => speak(full, 'nl-NL') }, '🔊')),
           ),
         )
-        speak(full, 'nl-NL')
+        autoSpeak(full, 'nl-NL')
         actions.replaceChildren()
         gradeBar(right ? 3 : 1)
       }
@@ -283,7 +283,7 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
       showAnswerButton(() => {
         actions.replaceChildren()
         body.append(h('div.answer', textWithAudio(word, sayBtn()), tip()))
-        sayWord(word)
+        autoSayWord(word)
         gradeBar()
       }, 'Check')
       return
@@ -301,7 +301,7 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
       h('span.def', hideChars(first.meanings.slice(0, 2).join('; '), word.text)),
     )
     body.append(prompt)
-    sayWord(word)
+    autoSayWord(word)
     const size = Math.max(200, Math.min(360, root.clientWidth - 24, window.innerHeight - 300))
     const done = h('div.written')
     const box = h('div.writebox', { style: `width:${size}px;height:${size}px` })

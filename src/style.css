@@ -225,3 +225,10 @@ h2[id^='sec-'] { scroll-margin-top: 16px; }
 .form.other .ex-word { color: var(--muted); white-space: nowrap; }
 .form.other .ex-word .pinyin { font-size: 0.85rem; margin-right: 0; }
 .ex-hanzi { color: var(--ink, inherit); font-size: 1rem; }
+
+/* Sound on/off switch (top of each tab and in study sessions) */
+.lang-switch { align-items: center; }
+.mute { margin-left: auto; border-radius: 999px; padding: 6px 10px; font-size: 0.85rem; white-space: nowrap; }
+.mute.off { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.head-right { display: flex; align-items: center; gap: 8px; }
+.session-head .mute { margin-left: 0; padding: 4px 8px; font-size: 0.8rem; }
