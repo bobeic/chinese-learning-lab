@@ -94,3 +94,31 @@ export function speak(text: string, lang: string): void {
 }
 
 if (canSpeak()) speechSynthesis.addEventListener?.('voiceschanged', () => chosen.clear())
+
+// ---------------------------------------------------------------- mute
+
+/** Kept on this device only (not synced): muting is about where you are right now. */
+const MUTE_KEY = 'lab-audio-muted'
+
+export function isMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function setMuted(muted: boolean): void {
+  try {
+    if (muted) localStorage.setItem(MUTE_KEY, '1')
+    else localStorage.removeItem(MUTE_KEY)
+  } catch {
+    // Private browsing without storage: the switch just won't be remembered.
+  }
+  if (muted && canSpeak()) speechSynthesis.cancel()
+}
+
+/** Audio that plays by itself when a card appears: skipped while muted. Tapping 🔊 always plays. */
+export function autoSpeak(text: string, lang: string): void {
+  if (!isMuted()) speak(text, lang)
+}
